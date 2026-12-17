@@ -21,7 +21,7 @@ export function showNotice({ msg = "", title = "", icon = "", button = "", ms = 
   el.innerHTML =
     `<i class="${esc(ic)} sys-notice__icon"></i>` +
     `<span class="sys-notice__text">${title ? `<b class="sys-notice__title">${esc(title)}</b>` : ""}${title && msg ? "<br>" : ""}${msg ? `<span class="${title ? "sys-notice__msg" : ""}">${esc(msg)}</span>` : ""}</span>` +
-    (button ? `<button type="button" data-tip="sys-notice-ok" class="sys-notice__btn">${esc(button)}</button>` : "");
+    (button ? `<button type="button" class="sys-notice__btn">${esc(button)}</button>` : "");
   const same = key || "toast";
   if (!sticky && !button && current && current.key === same) current.close();
   document.body.appendChild(el);

@@ -6,7 +6,6 @@
 //   - 碼表：大廳只有 開始 / 暫停 / 清除，和碼表頁共用同一個計時器（services/stopwatch/shared.js），碼表頁在跑的時候大廳也會一起跑秒
 //   - 各服務要挑哪幾筆、整理成什麼欄位：core/lobby-feed.js（可用 Node 測試）
 import { state, on } from "../core/store.js";
-import { showTipHint } from "../core/tips.js";
 import { showToast } from "../core/toast.js";
 import { micErrMsg, ensureMic } from "../core/mic.js";
 import { lobbyOrdered, getMode, modeLabelOf, lobbyCards, lobbyMenus, lobbyMenusAll, lobbyQuick, lobbyQuickAll, quickItems, QUICK_ID, ledgerParts } from "../core/lobby-model.js";
@@ -167,7 +166,7 @@ const SECTIONS = {
         const fb = "fa-solid fa-bowl-food text-sm theme-text-primary";
         const u = safeImg(m.iconUrl);
         const icon = u ? `<img data-icon data-fb="${esc(fb)}" src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-contain">` : `<i class="${fb}"></i>`;
-        return `<button type="button" ${nav(id)} data-open-menu="${esc(m.id)}" data-tip="lobby-card" class="${BIG} flex items-center gap-3 active:scale-95 transition">
+        return `<button type="button" ${nav(id)} data-open-menu="${esc(m.id)}" class="${BIG} flex items-center gap-3 active:scale-95 transition">
           <span class="w-12 h-12 rounded-xl theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${icon}</span>
           <span class="min-w-0 text-base font-black text-slate-800 dark:text-slate-100 truncate">${esc(m.name)}</span>
         </button>`;
@@ -180,7 +179,7 @@ const SECTIONS = {
     build(_raw, id) {
       const mode = getMode(id);
       if (mode === "live") {
-        return `<button type="button" ${nav(id)} data-live="1" data-tip="lobby-card" class="${BIG} w-full flex items-center gap-3 active:scale-95 transition">
+        return `<button type="button" ${nav(id)} data-live="1" class="${BIG} w-full flex items-center gap-3 active:scale-95 transition">
           <span class="w-12 h-12 rounded-xl theme-bg-primary text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-microphone text-xl"></i></span>
           <span class="min-w-0"><span class="block text-base font-black text-slate-800 dark:text-slate-100">開始即時翻譯</span><span class="block text-xs font-semibold text-slate-400">邊說邊翻，也可以打字</span></span>
         </button>`;
@@ -191,12 +190,12 @@ const SECTIONS = {
       return `<div data-lob-tr="${zh ? "zh-en" : "en-zh"}" class="shrink-0 w-full space-y-2">
         <div class="flex items-end gap-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-white/70 dark:border-slate-700/70 p-2.5">
           <textarea data-lob-tr-in rows="2" maxlength="500" placeholder="${zh ? "輸入中文，翻成英文…" : "Type English, translate to 中文…"}" class="flex-1 min-w-0 bg-transparent resize-none outline-none text-base font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400"></textarea>
-          ${SR ? `<button type="button" data-lob-tr-mic data-tip="tr-mic" aria-label="語音輸入" class="w-10 h-10 rounded-full theme-bg-light theme-text-primary shrink-0 flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-microphone"></i></button>` : ""}
-          <button type="button" data-lob-tr-go data-tip="tr-go" class="h-10 px-4 rounded-xl theme-bg-primary text-white font-black text-sm shrink-0 active:scale-95 transition"><i class="fa-solid fa-language"></i> 翻譯</button>
+          ${SR ? `<button type="button" data-lob-tr-mic aria-label="語音輸入" class="w-10 h-10 rounded-full theme-bg-light theme-text-primary shrink-0 flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-microphone"></i></button>` : ""}
+          <button type="button" data-lob-tr-go class="h-10 px-4 rounded-xl theme-bg-primary text-white font-black text-sm shrink-0 active:scale-95 transition"><i class="fa-solid fa-language"></i> 翻譯</button>
         </div>
         <div data-lob-tr-box class="hidden flex items-start gap-2 rounded-2xl border-2 theme-border-primary bg-white/80 dark:bg-slate-800/80 px-3 py-2.5">
           <p data-lob-tr-out class="flex-1 min-w-0 text-lg font-black text-slate-900 dark:text-white break-words select-text"></p>
-          ${canSpeak ? `<button type="button" data-lob-tr-speak data-tip="tr-speak" aria-label="朗讀" class="hidden w-10 h-10 rounded-full theme-bg-light theme-text-primary shrink-0 flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-volume-high"></i></button>` : ""}
+          ${canSpeak ? `<button type="button" data-lob-tr-speak aria-label="朗讀" class="hidden w-10 h-10 rounded-full theme-bg-light theme-text-primary shrink-0 flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-volume-high"></i></button>` : ""}
         </div>
       </div>`;
     },
@@ -255,7 +254,7 @@ const SECTIONS = {
         const fb = `fa-solid ${KINDS[k.kind]?.icon || "fa-image"} text-sm theme-text-primary`;
         const u = safeImg(k.iconUrl);
         const icon = u ? `<img data-icon data-fb="${esc(fb)}" src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-contain">` : `<i class="${fb}"></i>`;
-        return `<button type="button" ${nav(id)} data-open-card="${esc(k.id)}" data-tip="lobby-card" class="${BIG} flex items-center gap-3 active:scale-95 transition">
+        return `<button type="button" ${nav(id)} data-open-card="${esc(k.id)}" class="${BIG} flex items-center gap-3 active:scale-95 transition">
           <span class="w-12 h-12 rounded-xl theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${icon}</span>
           <span class="min-w-0"><span class="block text-base font-black text-slate-800 dark:text-slate-100 truncate">${esc(k.name)}</span><span class="block text-xs font-semibold text-slate-400 truncate">${esc(k.kind)}</span></span>
         </button>`;
@@ -283,7 +282,7 @@ SECTIONS["計算機"] = {
         <div class="h-4 text-[11px] font-semibold text-slate-400 dark:text-slate-500 truncate">${above ? esc(above) : "&nbsp;"}</div>
         <div data-lob-calc-main class="overflow-x-auto no-scrollbar whitespace-nowrap font-black leading-tight ${s.error ? "text-red-500" : "text-slate-900 dark:text-white"}" style="font-size:${size}">${esc(big)}</div>
       </div>
-      <div class="grid grid-cols-5 gap-1.5">${CALC_KEYS.flat().map((k) => `<button type="button" data-action="lob-calc" data-key="${esc(k)}" data-tip="${/^[\d.]$/.test(k) ? "calc-key" : k === "C" ? "calc-clear" : k === "=" ? "calc-eq" : "calc-op"}" data-tip-name="${CALC_NAME[k] || k}" aria-label="${CALC_NAME[k] || k}" class="ck ck-mini ${CALC_CLS(k)}">${k === "()" ? "( )" : k === "⌫" ? '<i class="fa-solid fa-delete-left"></i>' : k}</button>`).join("")}</div>
+      <div class="grid grid-cols-5 gap-1.5">${CALC_KEYS.flat().map((k) => `<button type="button" data-action="lob-calc" data-key="${esc(k)}" aria-label="${CALC_NAME[k] || k}" class="ck ck-mini ${CALC_CLS(k)}">${k === "()" ? "( )" : k === "⌫" ? '<i class="fa-solid fa-delete-left"></i>' : k}</button>`).join("")}</div>
     </div>`;
   },
 };
@@ -295,7 +294,7 @@ SECTIONS[QUICK_ID] = {
     const items = quickItems();
     if (!items.length) return msg("還沒有外部選單（所有應用 ︙ 設定 → 擴充插件）");
     // 懸浮視窗的插件：攔截點擊在站內開視窗（見下方 click 監聽）；否則就是一般連結，開新分頁
-    return items.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-lob-quick="${esc(p.id)}" data-tip="lobby-quick" title="${esc(p.url)}" class="shrink-0 snap-start w-[5.5rem] rounded-2xl px-1.5 py-1.5 flex flex-col items-center gap-1 bg-white/60 dark:bg-slate-800/60 border border-white/70 dark:border-slate-700/70 active:scale-95 transition">
+    return items.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-lob-quick="${esc(p.id)}" title="${esc(p.url)}" class="shrink-0 snap-start w-[5.5rem] rounded-2xl px-1.5 py-1.5 flex flex-col items-center gap-1 bg-white/60 dark:bg-slate-800/60 border border-white/70 dark:border-slate-700/70 active:scale-95 transition">
         <span class="w-14 h-14 rounded-2xl theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(p, "text-2xl")}</span>
         <span class="w-full text-center text-xs font-black leading-tight text-slate-800 dark:text-slate-100 break-all line-clamp-2">${esc(p.name)}</span>
       </a>`).join("");
@@ -391,9 +390,9 @@ const modeLabel = (a) => (a.id === QUICK_ID ? (lobbyQuickAll() ? "全部" : `已
 function shell(a) {
   // 除了「生活圖卡」（小卡直接打開那張圖卡），其餘服務點區塊任何地方都跳到該服務頁
   const goto = a.id === QUICK_ID ? "應用程式" : a.id; // 擴充插件沒有自己的頁面，標題點了去「所有應用」
-  const whole = a.id === QUICK_ID || a.id === "生活圖卡" || a.id === "菜單" || a.id === "翻譯機" || a.id === "碼表" || a.id === "計時器" || a.id === "計算機" ? "" : `${nav(a.id)} data-tip="lobby-sec" data-tip-name="${esc(a.name)}" role="link" tabindex="-1"`;
+  const whole = a.id === QUICK_ID || a.id === "生活圖卡" || a.id === "菜單" || a.id === "翻譯機" || a.id === "碼表" || a.id === "計時器" || a.id === "計算機" ? "" : `${nav(a.id)} role="link" tabindex="-1"`;
   return `<section id="lobbySec-${esc(a.id)}" ${whole} class="glass-card rounded-3xl ${a.id === QUICK_ID ? "py-2" : "py-3"}${whole ? " cursor-pointer" : ""}">
-    <button type="button" ${nav(goto)} data-tip="lobby-sec" data-tip-name="${esc(a.name)}" class="w-full flex items-center gap-2 px-4 text-left">
+    <button type="button" ${nav(goto)} class="w-full flex items-center gap-2 px-4 text-left">
       <span class="w-7 h-7 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(a, "text-xs")}</span>
       <span class="text-sm font-black text-slate-800 dark:text-slate-100 truncate">${esc(a.name)}</span>
       <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 truncate">${esc(modeLabel(a))}</span>
@@ -438,7 +437,7 @@ export function renderLobby(el /* , services */) {
     <div class="px-5 pt-2 pb-6">
       <div class="flex items-center justify-between gap-3 mb-5">
         <h2 class="lobby-brand min-w-0 truncate">我們の家</h2>
-        <button type="button" data-action="nav" data-feature="應用程式" data-tip="lobby-apps" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-slate-800/90 soft-shadow-sm px-4 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition">所有應用<i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-500"></i></button>
+        <button type="button" data-action="nav" data-feature="應用程式" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-slate-800/90 soft-shadow-sm px-4 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition">所有應用<i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-500"></i></button>
       </div>
       <div id="lobbyFeed" class="space-y-4"></div>
     </div>`;
@@ -550,5 +549,4 @@ export function renderLobby(el /* , services */) {
     });
   }
   draw(true);
-  showTipHint("lobby");
 }

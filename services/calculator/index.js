@@ -1,7 +1,6 @@
 // 實用計算機 — 三星計算機式排版：上方顯示區、工具列（歷史／科學／折扣／分數／刪除）、下方 4 欄按鍵。
 // 運算邏輯在 engine.js。訪客可用（不設 requiresLogin）。
 // 歷史紀錄只存在記憶體（重新整理網頁即清除），不寫入任何永久儲存。
-import { showTipHint, closeTips } from "../../core/tips.js";
 import { newState, press, applyDiscount, foldToPct, foldLabel, fmt, exprText, preview, fractionText, insertValue, OPS } from "./engine.js";
 import { showToast } from "../../core/toast.js";
 
@@ -57,7 +56,7 @@ function keyClass(k) {
 const keyTip = (k) => (k === "C" ? "calc-clear" : k === "=" ? "calc-eq" : /^[\d.]$/.test(k) ? "calc-key" : "calc-op");
 
 function toolBtn(id, icon, label, on) {
-  return `<button data-tool="${id}" data-tip="calc-tool-${id}" data-tip-name="${label}" aria-label="${label}" aria-pressed="${on}" class="ct${on ? " ct-on" : ""}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`;
+  return `<button data-tool="${id}" aria-label="${label}" aria-pressed="${on}" class="ct${on ? " ct-on" : ""}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`;
 }
 
 function renderDisplay() {
@@ -90,20 +89,20 @@ function renderPanel() {
       const label = isDeg ? (s.deg ? "DEG" : "RAD") : l;
       const tip = isDeg ? "calc-deg" : "calc-op";
       const name = isDeg ? (s.deg ? "角度（度）" : "角度（弧度）") : LABELS[k] || l;
-      return `<button data-tip="${tip}" data-tip-name="${name}" data-sci="${k}" aria-label="${name}" class="ck ck-sci${isDeg ? " ck-sci-mode" : ""}">${label}</button>`;
+      return `<button data-sci="${k}" aria-label="${name}" class="ck ck-sci${isDeg ? " ck-sci-mode" : ""}">${label}</button>`;
     }).join("")}</div>`;
   }
   if (panel === "disc") {
     return `<div class="mb-3">
         <div class="px-1 mb-1.5 text-sm font-extrabold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-tags theme-text-primary"></i> 打折快算（先輸入原價）</div>
         <div class="grid grid-cols-6 gap-2">
-          ${QUICK_FOLDS.map((p) => `<button data-tip="calc-fold" data-tip-name="${foldLabel(p)}" data-fold="${p}" aria-label="打${foldLabel(p)}" class="ck ck-fold">${foldLabel(p)}</button>`).join("")}
-          <button data-tip="calc-fold-custom" data-fold-custom aria-label="自訂折數" class="ck ck-fold ck-fold-dash">其他</button>
+          ${QUICK_FOLDS.map((p) => `<button data-fold="${p}" aria-label="打${foldLabel(p)}" class="ck ck-fold">${foldLabel(p)}</button>`).join("")}
+          <button data-fold-custom aria-label="自訂折數" class="ck ck-fold ck-fold-dash">其他</button>
         </div>
         ${customOpen ? `
         <div class="mt-2 flex gap-2 items-center bg-white/90 dark:bg-slate-800/90 rounded-2xl p-2 soft-shadow-sm">
           <input data-fold-input type="number" inputmode="decimal" step="any" placeholder="輸入幾折，例如 6.5 或 65" class="flex-1 min-w-0 h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-bold text-base">
-          <button data-tip="calc-fold-go" data-fold-go class="h-11 px-4 rounded-xl theme-bg-primary text-white font-black">套用</button>
+          <button data-fold-go class="h-11 px-4 rounded-xl theme-bg-primary text-white font-black">套用</button>
         </div>
         <p data-fold-err class="text-sm font-bold text-red-500 mt-1 px-1 hidden">請輸入 1～100 之間的折數</p>` : ""}
       </div>`;
@@ -115,7 +114,7 @@ function renderPanel() {
     return `<div class="mb-3 bg-white/90 dark:bg-slate-800/90 rounded-2xl soft-shadow-sm p-2">
         <div class="flex items-center justify-between px-2 pb-1">
           <span class="text-sm font-extrabold text-slate-600 dark:text-slate-300">計算紀錄（點一筆可帶回答案）</span>
-          ${history.length ? `<button data-tip="calc-hist-clear" data-hist-clear class="text-sm font-black text-rose-500 px-2 py-1">清除</button>` : ""}
+          ${history.length ? `<button data-hist-clear class="text-sm font-black text-rose-500 px-2 py-1">清除</button>` : ""}
         </div>
         <div class="hist-list">${items}</div>
       </div>`;
@@ -132,11 +131,11 @@ function render() {
         ${toolBtn("sci", "fa-square-root-variable", "科學", panel === "sci")}
         ${toolBtn("disc", "fa-tags", "折扣", panel === "disc")}
         ${toolBtn("frac", "fa-divide", "分數", fracMode)}
-        <button data-key="⌫" data-tip="calc-back" data-tip-name="刪除一格" aria-label="刪除一格" class="ct ct-back ml-auto"><i class="fa-solid fa-delete-left"></i></button>
+        <button data-key="⌫" aria-label="刪除一格" class="ct ct-back ml-auto"><i class="fa-solid fa-delete-left"></i></button>
       </div>
       ${renderPanel()}
       <div class="grid grid-cols-4 gap-2.5">
-        ${MAIN.flat().map((k) => `<button data-tip="${keyTip(k)}" data-tip-name="${LABELS[k] || k}" data-key="${k}" aria-label="${LABELS[k] || k}" class="${keyClass(k)}">${k === "()" ? "( )" : k === "±" ? "+/−" : k}</button>`).join("")}
+        ${MAIN.flat().map((k) => `<button data-key="${k}" aria-label="${LABELS[k] || k}" class="${keyClass(k)}">${k === "()" ? "( )" : k === "±" ? "+/−" : k}</button>`).join("")}
       </div>
     </div>`;
 }
@@ -208,7 +207,6 @@ export default {
   access: "public",
   mount(el) {
     root = el;
-    showTipHint("calculator");
     s = newState();
     panel = "";
     customOpen = false;
@@ -226,7 +224,6 @@ export default {
     document.addEventListener("keydown", onKey);
   },
   unmount() {
-    closeTips();
     document.removeEventListener("keydown", onKey);
     root?.removeEventListener("click", onClick);
     onKey = null;

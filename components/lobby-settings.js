@@ -63,7 +63,7 @@ function renderShow() {
       ? list.map((a) => {
           const on = isShown(a.id);
           return `
-    <button type="button" role="switch" aria-checked="${on}" data-tip="lobby-toggle" data-tip-name="${esc(a.name)}" data-action="lobby-toggle" data-id="${esc(a.id)}" class="w-full text-left ${ROW} active:scale-[.98] transition">
+    <button type="button" role="switch" aria-checked="${on}" data-action="lobby-toggle" data-id="${esc(a.id)}" class="w-full text-left ${ROW} active:scale-[.98] transition">
       <span class="w-8 h-8 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(a, "text-sm")}</span>
       <span class="flex-1 min-w-0 text-xs font-bold text-slate-700 dark:text-slate-200 truncate">${esc(a.name)}</span>
       <span class="relative inline-block w-9 h-5 rounded-full shrink-0 transition-colors ${on ? "theme-bg-primary" : "bg-slate-300 dark:bg-slate-600"}"><span class="absolute top-[2px] left-[2px] h-4 w-4 rounded-full bg-white transition-transform ${on ? "translate-x-4" : ""}"></span></span>
@@ -87,12 +87,12 @@ function renderOrder() {
       ? `<p class="text-[10px] text-slate-400 leading-relaxed">只排「顯示管理」裡開啟的服務，點左邊的編號選新位置，其他服務會自動順延；右邊的「>」可設定該服務在大廳的顯示方式。</p>
     <div id="lobbyOrderList" class="space-y-1.5">${list.map((a, i) => `
       <div data-order-row="${esc(a.id)}" class="${ROW} py-1.5">
-        <select data-tip="lobby-num" data-change="lobby-order-num" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 的編號" class="${NUM}">${list.map((_, k) => `<option value="${k + 1}"${k === i ? " selected" : ""}>${k + 1}</option>`).join("")}</select>
+        <select data-change="lobby-order-num" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 的編號" class="${NUM}">${list.map((_, k) => `<option value="${k + 1}"${k === i ? " selected" : ""}>${k + 1}</option>`).join("")}</select>
         <span class="w-8 h-8 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(a, "text-sm")}</span>
         <span class="flex-1 min-w-0 text-xs font-bold text-slate-700 dark:text-slate-200 truncate">${esc(a.name)}</span>
-        ${`<button type="button" data-tip="lobby-detail" data-tip-name="${esc(a.name)}" data-action="lobby-detail" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 的大廳顯示設定" class="${ARROW}"><i class="fa-solid fa-chevron-right"></i></button>`}
+        ${`<button type="button" data-action="lobby-detail" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 的大廳顯示設定" class="${ARROW}"><i class="fa-solid fa-chevron-right"></i></button>`}
       </div>`).join("")}</div>
-    ${state.lobby.order.length ? '<button type="button" data-tip="lobby-reset" data-action="lobby-order-reset" class="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-300 text-xs font-bold text-center active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i>還原成跟「所有應用」相同</button>' : ""}`
+    ${state.lobby.order.length ? '<button type="button" data-action="lobby-order-reset" class="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-300 text-xs font-bold text-center active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i>還原成跟「所有應用」相同</button>' : ""}`
       : '<p class="text-[11px] text-slate-400 text-center py-3">大廳目前沒有要顯示的服務，請先在「顯示管理」開啟。</p>';
     fixAppIcons(box);
     if (focusId) {
@@ -122,7 +122,7 @@ function paintCards() {
   body.innerHTML = cardList.length
     ? `<p class="text-[10px] text-slate-400">選擇大廳要顯示的圖卡（可多選）</p>
       <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">${cardList.map((c) => `
-      <button type="button" role="checkbox" aria-checked="${on.has(c.id)}" data-tip="lobby-card-pick" data-action="lobby-card-toggle" data-card-id="${esc(c.id)}" class="${CHOICE}">
+      <button type="button" role="checkbox" aria-checked="${on.has(c.id)}" data-action="lobby-card-toggle" data-card-id="${esc(c.id)}" class="${CHOICE}">
         <span class="flex-1 min-w-0 text-sm font-bold text-slate-700 dark:text-slate-200 truncate">${esc(c.name || "（未命名）")}</span>${tick(on.has(c.id))}
       </button>`).join("")}</div>`
     : '<p class="text-[11px] text-slate-400 text-center py-3">還沒有新增任何圖卡，請先到「生活圖卡」新增。</p>';
@@ -143,7 +143,7 @@ function paintLedger() {
   const parts = ledgerParts(cur);
   body.innerHTML = '<p class="text-[10px] text-slate-400">大廳要顯示哪些內容（全部為單選，其他可複選）</p>' + modeOptions("記帳").map((o) => {
     const on = o.value === "all" ? cur === "all" : cur !== "all" && parts.includes(o.value);
-    return `<button type="button" role="${o.value === "all" ? "radio" : "checkbox"}" aria-checked="${on}" data-tip="lobby-mode" data-action="lobby-ledger-pick" data-value="${esc(o.value)}" class="${CHOICE}">
+    return `<button type="button" role="${o.value === "all" ? "radio" : "checkbox"}" aria-checked="${on}" data-action="lobby-ledger-pick" data-value="${esc(o.value)}" class="${CHOICE}">
         <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">${esc(o.label)}</span>${tick(on)}
       </button>`;
   }).join("");
@@ -157,10 +157,10 @@ function paintMenus() {
   const on = new Set(lobbyMenus());
   body.innerHTML = `<p class="text-[10px] text-slate-400">大廳要顯示哪些菜單（全部為單選，其他可複選）</p>
       <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
-      <button type="button" role="radio" aria-checked="${all}" data-tip="lobby-mode" data-action="lobby-menu-toggle" data-menu-id="all" class="${CHOICE}">
+      <button type="button" role="radio" aria-checked="${all}" data-action="lobby-menu-toggle" data-menu-id="all" class="${CHOICE}">
         <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">全部</span>${tick(all)}
       </button>${menuList.map((c) => `
-      <button type="button" role="checkbox" aria-checked="${!all && on.has(c.id)}" data-tip="lobby-card-pick" data-action="lobby-menu-toggle" data-menu-id="${esc(c.id)}" class="${CHOICE}">
+      <button type="button" role="checkbox" aria-checked="${!all && on.has(c.id)}" data-action="lobby-menu-toggle" data-menu-id="${esc(c.id)}" class="${CHOICE}">
         <span class="flex-1 min-w-0 text-sm font-bold text-slate-700 dark:text-slate-200 truncate">${esc(c.name || "（未命名）")}</span>${tick(!all && on.has(c.id))}
       </button>`).join("")}</div>${menuState === "loading" ? '<p class="text-[11px] text-slate-400 text-center py-1">讀取菜單中…</p>' : menuState === "err" ? '<p class="text-[11px] text-slate-400 text-center py-1">讀取菜單失敗（請確認已登入並連線）。仍可選「全部」。</p>' : menuList.length ? "" : '<p class="text-[11px] text-slate-400 text-center py-1">還沒有新增任何菜單，請先到「菜單」新增。</p>'}`;
 }
@@ -173,10 +173,10 @@ function paintQuick() {
   const on = new Set(lobbyQuick());
   body.innerHTML = `<p class="text-[10px] text-slate-400">擴充插件要包含哪些外部選單（全部為單選，其他可複選）</p>
       <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
-      <button type="button" role="radio" aria-checked="${all}" data-tip="lobby-quick-pick" data-action="lobby-quick-toggle" data-quick-id="all" class="${CHOICE}">
+      <button type="button" role="radio" aria-checked="${all}" data-action="lobby-quick-toggle" data-quick-id="all" class="${CHOICE}">
         <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">全部外部選單</span>${tick(all)}
       </button>${list.map((p) => `
-      <button type="button" role="checkbox" aria-checked="${!all && on.has(p.id)}" data-tip="lobby-quick-pick" data-action="lobby-quick-toggle" data-quick-id="${esc(p.id)}" class="${CHOICE}">
+      <button type="button" role="checkbox" aria-checked="${!all && on.has(p.id)}" data-action="lobby-quick-toggle" data-quick-id="${esc(p.id)}" class="${CHOICE}">
         <span class="w-8 h-8 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(p, "text-sm")}</span>
         <span class="flex-1 min-w-0 text-sm font-bold text-slate-700 dark:text-slate-200 truncate">${esc(p.name || "（未命名）")}</span>${tick(!all && on.has(p.id))}
       </button>`).join("")}</div>${list.length ? "" : '<p class="text-[11px] text-slate-400 text-center py-1">還沒有新增任何外部選單，請先到「所有應用設定 → 擴充插件」新增。</p>'}`;
@@ -202,7 +202,7 @@ function openDetail(id) {
   const cur = getMode(id);
   const isCards = id === "生活圖卡";
   const choices = (list) => '<p class="text-[10px] text-slate-400">大廳要顯示哪些內容</p>' + list.map((o) => `
-      <button type="button" data-tip="lobby-mode" data-action="lobby-mode-pick" data-id="${esc(id)}" data-value="${esc(o.value)}" class="${CHOICE}">
+      <button type="button" data-action="lobby-mode-pick" data-id="${esc(id)}" data-value="${esc(o.value)}" class="${CHOICE}">
         <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">${esc(o.label)}</span>${tick(o.value === cur)}
       </button>`).join("");
   const body = opts.length
@@ -219,7 +219,7 @@ function openDetail(id) {
       <div class="flex items-center gap-2 pb-1">
         <span class="w-8 h-8 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(a, "text-sm")}</span>
         <h3 class="flex-1 min-w-0 text-sm font-black text-slate-800 dark:text-slate-100 truncate">${esc(a.name)}</h3>
-        <button type="button" data-tip="lobby-dclose" data-action="lobby-detail-close" aria-label="關閉" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" data-action="lobby-detail-close" aria-label="關閉" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="lobbyDetailBody" class="space-y-2">${body}</div>
     </div>`;

@@ -1,6 +1,5 @@
 // 記帳本 — Stage 6：收支輸入、分類、月統計圖表 UI；資料只存在記憶體。
 // 訪客可用（不設 requiresLogin）：計劃案第三節「僅暫存體驗」。
-import { showTipHint, closeTips } from "../../core/tips.js";
 import { state, on } from "../../core/store.js";
 import { isFirebaseConfigured } from "../../core/cloud.js";
 import { ledgerApi } from "./data.js";
@@ -35,7 +34,7 @@ const setNote = () => {
   const n = noteFor(state.storage?.ledger || "none");
   el.hidden = dismissed === n.text; // 按過「了解」的同一則提示不再顯示（內容改變才會再出現）
   el.className = `lg-note ${n.cls}`;
-  el.innerHTML = `<i class="${n.icon.includes(" ") ? n.icon : "fa-solid " + n.icon} mr-1"></i>${n.text} <button type="button" data-note-ok data-tip="ledger-note-ok" class="lg-note-ok">了解</button>`;
+  el.innerHTML = `<i class="${n.icon.includes(" ") ? n.icon : "fa-solid " + n.icon} mr-1"></i>${n.text} <button type="button" data-note-ok class="lg-note-ok">了解</button>`;
   el.querySelector("[data-note-ok]").onclick = () => { dismissed = n.text; el.hidden = true; };
 };
 
@@ -82,7 +81,7 @@ function render() {
     <section class="lg-day">
       <header><span>${dayLabel(d.date)}</span><span class="tabular-nums">${d.net < 0 ? "-" : "+"}${money(Math.abs(d.net))}</span></header>
       ${d.items.map((r) => { const i = catInfo(r.type, r.category); return `
-      <button data-tip="ledger-open" data-open="${r.id}" class="lg-row">
+      <button data-open="${r.id}" class="lg-row">
         <span class="lg-chip" style="background:${i.color}"><i class="fa-solid ${i.icon}"></i></span>
         <span class="flex-1 min-w-0"><span class="block font-black text-base">${esc(r.category)}</span>
           ${r.note ? `<span class="block text-sm font-medium text-slate-500 dark:text-slate-400 truncate">${esc(r.note)}</span>` : ""}</span>
@@ -102,11 +101,11 @@ function openForm(r = null) {
       <div class="lg-wallet">
         <div class="lg-wallet-top">
           <h3><i class="fa-solid ${r ? "fa-pen-to-square" : "fa-wallet"}"></i> ${r ? "編輯帳目" : "記一筆"}</h3>
-          <button type="button" data-tip="ledger-close" data-close aria-label="關閉" class="lg-x"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" data-close aria-label="關閉" class="lg-x"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="lg-seg">
-          <label data-tip="ledger-type" class="pick pick-ex"><input type="radio" name="type" value="expense" class="sr-only" ${d.type === "expense" ? "checked" : ""}><span><i class="fa-solid fa-arrow-trend-down"></i> 支出</span></label>
-          <label data-tip="ledger-type" class="pick pick-in"><input type="radio" name="type" value="income" class="sr-only" ${d.type === "income" ? "checked" : ""}><span><i class="fa-solid fa-arrow-trend-up"></i> 收入</span></label>
+          <label class="pick pick-ex"><input type="radio" name="type" value="expense" class="sr-only" ${d.type === "expense" ? "checked" : ""}><span><i class="fa-solid fa-arrow-trend-down"></i> 支出</span></label>
+          <label class="pick pick-in"><input type="radio" name="type" value="income" class="sr-only" ${d.type === "income" ? "checked" : ""}><span><i class="fa-solid fa-arrow-trend-up"></i> 收入</span></label>
         </div>
         <label class="lg-amount"><span>金額 <b>*</b></span>
           <div><em>$</em><input name="amount" inputmode="decimal" autocomplete="off" value="${d.amount}" placeholder="0"></div></label>
@@ -120,8 +119,8 @@ function openForm(r = null) {
         </div>
         <p data-err class="text-red-600 font-bold text-sm hidden"></p>
         <div class="flex gap-2 pt-1">
-          ${r ? '<button type="button" data-tip="ledger-del" data-del class="lg-del"><i class="fa-solid fa-trash"></i> 刪除</button>' : ""}
-          <button type="submit" data-tip="ledger-save" class="lg-save"><i class="fa-solid fa-check"></i> 儲存</button>
+          ${r ? '<button type="button" data-del class="lg-del"><i class="fa-solid fa-trash"></i> 刪除</button>' : ""}
+          <button type="submit" class="lg-save"><i class="fa-solid fa-check"></i> 儲存</button>
         </div>
       </div>
     </form>`;
@@ -132,7 +131,7 @@ function openForm(r = null) {
     const type = f.type.value;
     if (!catsOf(type).some((c) => c.name === cat)) cat = "";
     f.querySelector("[data-cats]").innerHTML = catsOf(type).map((c) => `
-      <button type="button" data-tip="ledger-cat" data-c="${c.name}" class="lg-pickcat ${c.name === cat ? "on" : ""}" style="--cc:${c.color}">
+      <button type="button" data-c="${c.name}" class="lg-pickcat ${c.name === cat ? "on" : ""}" style="--cc:${c.color}">
         <span class="lg-chip" style="background:${c.color}"><i class="fa-solid ${c.icon}"></i></span>
         <span>${c.name}</span></button>`).join("");
   };
@@ -175,20 +174,19 @@ export default {
   access: "private",
   mount(el, ctx) {
     alive = true;
-    showTipHint("ledger");
     root = document.createElement("div");
     root.className = "px-3.5 pb-6";
     root.innerHTML = `
       <div class="h-1"></div>
       <p data-note></p>
       <div class="lg-monthbar">
-        <button data-tip="ledger-prev" data-prev aria-label="上個月" class="cal-nav"><i class="fa-solid fa-chevron-left"></i></button>
+        <button data-prev aria-label="上個月" class="cal-nav"><i class="fa-solid fa-chevron-left"></i></button>
         <span data-month></span>
-        <button data-tip="ledger-next" data-next aria-label="下個月" class="cal-nav"><i class="fa-solid fa-chevron-right"></i></button>
+        <button data-next aria-label="下個月" class="cal-nav"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
       <div data-sum class="lg-card lg-book"></div>
       <div class="lg-card lg-chart">
-        <div class="lg-tabs"><button data-tip="ledger-ct" data-ct="expense">支出分類</button><button data-tip="ledger-ct" data-ct="income">收入分類</button></div>
+        <div class="lg-tabs"><button data-ct="expense">支出分類</button><button data-ct="income">收入分類</button></div>
         <div data-chart></div>
       </div>
       <h3 class="lg-h"><i class="fa-solid fa-list-ul"></i> 流水帳</h3>
@@ -208,5 +206,5 @@ export default {
     });
     reload();
   },
-  unmount() { closeTips(); alive = false; root?.remove(); root = null; },
+  unmount() { alive = false; root?.remove(); root = null; },
 };

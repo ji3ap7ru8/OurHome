@@ -5,7 +5,6 @@ import { menuApi } from "./data.js";
 import { on, state } from "../../core/store.js";
 import { orderedMenus, setMenuItems } from "../../core/menu-model.js";
 import { takeOpenMenu } from "../../core/lobby-model.js";
-import { showTipHint, closeTips } from "../../core/tips.js";
 import { showToast } from "../../core/toast.js";
 
 let items = [];
@@ -58,7 +57,7 @@ function render() {
   const sorted = orderedMenus(items, state.menuSort.sort); // 預設 / 名稱 / 自訂
   const html = sorted.map((m) => list
     ? `<div>
-        <button data-open="${m.id}" data-tip="${tipOf(m)}" class="menu-card w-full rounded-2xl ${c.pad} flex items-center gap-4 active:scale-[.98] transition text-left">
+        <button data-open="${m.id}" class="menu-card w-full rounded-2xl ${c.pad} flex items-center gap-4 active:scale-[.98] transition text-left">
           <span class="menu-plate ${c.box} rounded-full overflow-hidden flex items-center justify-center shrink-0 p-2">${iconHtml(m)}</span>
           <span class="flex-1 min-w-0">
             <span class="menu-name !text-left block truncate ${c.name}">${esc(m.name)}</span>
@@ -68,7 +67,7 @@ function render() {
         </button>
       </div>`
     : `<div>
-        <button data-open="${m.id}" data-tip="${tipOf(m)}" class="menu-card w-full min-w-0 rounded-3xl ${c.pad} flex flex-col items-center active:scale-95 transition">
+        <button data-open="${m.id}" class="menu-card w-full min-w-0 rounded-3xl ${c.pad} flex flex-col items-center active:scale-95 transition">
           <span class="menu-plate ${c.box} rounded-full overflow-hidden flex items-center justify-center shrink-0 mb-4 p-2">${iconHtml(m)}</span>
           <span class="menu-name ${c.name}">${esc(m.name)}</span>
           <span class="menu-rule"></span>
@@ -115,7 +114,7 @@ function openFullscreen(m) {
     <div data-card class="bg-white rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3 flex items-center justify-center transition-transform duration-200" style="width:90vw;max-width:30rem;touch-action:none">
       ${u ? `<img data-pic src="${esc(u)}" alt="${esc(m.name)}" referrerpolicy="no-referrer" class="max-w-full rounded-xl" style="max-height:75vh">` : '<div class="font-bold text-slate-500 text-center p-6">這份菜單沒有圖片，請用下方按鈕線上點餐</div>'}
     </div>
-    ${ou ? `<a data-order href="${esc(ou)}" target="_blank" rel="noopener noreferrer" data-tip="menu-link" class="absolute bottom-20 flex items-center gap-2 rounded-full bg-orange-600 text-white font-black text-base px-6 py-3 shadow-xl active:scale-95 transition"><i class="fa-solid fa-bag-shopping"></i> 線上點餐</a>` : ""}
+    ${ou ? `<a data-order href="${esc(ou)}" target="_blank" rel="noopener noreferrer" class="absolute bottom-20 flex items-center gap-2 rounded-full bg-orange-600 text-white font-black text-base px-6 py-3 shadow-xl active:scale-95 transition"><i class="fa-solid fa-bag-shopping"></i> 線上點餐</a>` : ""}
     <div class="absolute bottom-8 text-sm font-semibold text-slate-600 dark:text-slate-200 bg-white/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-full px-4 py-2 pointer-events-none">${u ? "單擊切換橫／直向 ｜ 雙指可縮放" : "點空白處關閉"}</div>`;
   const card = o.querySelector("[data-card]");
   fixImgs(card);
@@ -199,7 +198,6 @@ export default {
     loaded = false; items = [];
     render();
     refresh();
-    showTipHint("menu");
     off = menuApi.onChange(() => { if (root) refresh(); });
     // ︙ 菜單設定改了格式 / 排序 → 立刻重畫；「新增菜單」「編輯」「刪除」都從設定視窗進來
     const redraw = () => { if (root) render(); };
@@ -207,5 +205,5 @@ export default {
       on("menu:edit", (id) => { const m = items.find((x) => x.id === id); if (root && m) openForm(m); }),
       on("menu:delete", (id) => { if (root) run(() => menuApi.remove(id)); })];
   },
-  unmount() { closeTips(); document.querySelectorAll("#appContainer > [data-card-fs]").forEach((n) => n.remove()); off?.(); off = null; offEv.forEach((f) => f()); offEv = []; setMenuItems([]); root?.remove(); root = null; },
+  unmount() { document.querySelectorAll("#appContainer > [data-card-fs]").forEach((n) => n.remove()); off?.(); off = null; offEv.forEach((f) => f()); offEv = []; setMenuItems([]); root?.remove(); root = null; },
 };

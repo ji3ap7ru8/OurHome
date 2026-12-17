@@ -15,7 +15,6 @@ import { lockAdmin } from "../core/admin.js";
 import { showToast } from "../core/toast.js";
 import { mountLineBotIds } from "./line-bot-ids.js";
 import { setAutoLogin } from "../core/autologin.js";
-import { setTips, showTipHint, closeTips } from "../core/tips.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,7 +42,6 @@ export function mountSettingsPanel(mountEl) {
   });
   registerChangeActions({
     "dock-visible": (el) => setDockVisible(el.checked),
-    tips: (el) => { setTips(el.checked); showToast(el.checked ? "已開啟操作提示說明" : "已關閉操作提示說明"); },
     "auto-login": (el) => {
       if (!state.isLoggedIn) { el.checked = false; return showToast("請先登入 Google 帳號才能開啟自動登入"); }
       setAutoLogin(el.checked);
@@ -61,7 +59,6 @@ export function mountSettingsPanel(mountEl) {
   on("auth:change", renderAuth);
   on("auth:change", renderAutoLogin);
   on("autologin:change", renderAutoLogin);
-  on("tips:change", renderTips);
   on("auth:change", paintAdmin);
   on("admin:change", paintAdmin);
   on("nickname:change", () => renderNickname(false));
@@ -83,7 +80,7 @@ function renderOpenState(mode) {
   if (!page) return;
   if (mode === lastMode) return; // 管理員驗證視窗開關也會觸發 overlay:change，設定視窗沒變就不要重畫（卡片會被收合）
   lastMode = mode;
-  if (mode) showTipHint("settings"); else closeTips();
+  
 
   if (!mode) {
     lockAdmin(); // 關閉設定視窗 → 管理員功能重新上鎖
@@ -112,7 +109,7 @@ function renderOpenState(mode) {
   $("settingsGearBtn")?.classList.toggle("hidden", mode !== "personal"); // 大廳設定：取消鈕左邊的齒輪 → 系統設定
   page.querySelectorAll('[data-only="system"]').forEach((el) => el.classList.toggle("hidden", mode === "personal")); // 大廳設定不含個人化功能
   const pt = $("personalTitle"); if (pt) pt.textContent = mode === "personal" ? "大廳設定" : "個人化";
-  const pd = $("personalDesc"); if (pd) pd.textContent = mode === "personal" ? "操作提示與底部快捷功能" : "主題、主色調、字體與介面排版";
+  const pd = $("personalDesc"); if (pd) pd.textContent = mode === "personal" ? "底部快捷功能" : "主題、主色調、字體與介面排版";
   const show = (el, visible) => el.classList.toggle("hidden", !visible);
   const setCard = (key, expanded) => setAccordionOpen(key, expanded);
 
@@ -232,11 +229,6 @@ function renderTheme(theme) {
   $("fontSizeRange").value = val;
 }
 
-function renderTips() {
-  const t = $("tipsToggle");
-  if (t) t.checked = state.tips !== false;
-}
-
 function renderAutoLogin() {
   const t = $("autoLoginToggle");
   if (t) t.checked = !!state.autoLogin;
@@ -294,7 +286,7 @@ function pickerTiles() {
     const cls = selected
       ? "theme-border-primary theme-bg-light theme-text-primary"
       : "border-transparent bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-200";
-    return `<button type="button" data-tip="set-pick" data-tip-name="${f.name}" data-pick="${k}" ${off ? "disabled" : ""}
+    return `<button type="button" data-pick="${k}" ${off ? "disabled" : ""}
       class="relative flex flex-col items-center justify-center gap-1 py-3 rounded-2xl border-2 ${cls} ${off ? "opacity-40" : "active:scale-95"} transition-all">
       <i class="${f.icon} text-xl"></i>
       <span class="text-[11px] font-bold leading-tight">${f.name}</span>
@@ -323,7 +315,7 @@ function openShortcutPicker(index) {
          style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px))">
       <div class="flex items-center justify-between mb-1">
         <h3 class="text-base font-black text-slate-800 dark:text-slate-100">第 ${index + 1} 格快捷功能</h3>
-        <button type="button" data-tip="set-pick-close" data-close aria-label="關閉" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" data-close aria-label="關閉" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <p id="shortcutPickerHint" class="text-[11px] text-slate-400 mb-3">${HINT_TEXT}</p>
       <div id="shortcutPickerGrid" class="grid grid-cols-4 gap-2">${pickerTiles()}</div>

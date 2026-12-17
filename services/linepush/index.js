@@ -2,7 +2,6 @@
 // 圖卡資料／預覽／Flex 格式搬自 Apps Script 版「推播服務」：templates.js（26 款模版）、render.js（預覽）、flex.js（實際送出的訊息）。
 // 流程：選模版 → ① 填內容 → ② 主題色 → ③ 背景色 → 發送（每一步都有即時預覽）。
 // 發送走全站共用的通用模板 core/line-send.js（跟家庭公告的「發送便利貼」同一個：選發送對象 → 再確認 → 經 Apps Script 中繼站送出）。
-import { closeTips } from "../../core/tips.js";
 import { state, on } from "../../core/store.js";
 import { openLineSendDialog, closeLineSendDialog } from "../../core/line-send.js";
 import { showToast } from "../../core/toast.js";
@@ -313,5 +312,5 @@ export default {
     offBot = on("linebotids:change", () => { if (view === "lobby") render(); }); // 設定改了（例如剛登入讀到雲端設定），更新提醒
     render();
   },
-  unmount() { view = "lobby"; syncHeader(); $("headerLineResetBtn")?.removeEventListener("click", resetDefaults); $("headerLineBackBtn")?.removeEventListener("click", backToLobby); closeLineSendDialog(); closeTips(); offBot?.(); offBot = null; root?.remove(); root = null; activeTpl = null; },
+  unmount() { view = "lobby"; syncHeader(); $("headerLineResetBtn")?.removeEventListener("click", resetDefaults); $("headerLineBackBtn")?.removeEventListener("click", backToLobby); closeLineSendDialog(); offBot?.(); offBot = null; root?.remove(); root = null; activeTpl = null; },
 };

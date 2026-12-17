@@ -18,7 +18,6 @@ import { snapshotLineBotIds, snapshotLineBotToken, snapshotLineRelayUrl, applyLi
 import { bindBowlEmails, cleanBowlEmails } from "./bowl-emails.js";
 import { showToast } from "./toast.js";
 import { bindReads, unbindReads } from "./reminder-reads.js";
-import { snapshotTips, applyTips } from "./tips.js";
 import { snapshotAutoLogin, applyAutoLogin, resetAutoLogin } from "./autologin.js";
 
 const BLANK = () => ({ version: 1, firebaseServer: null, defaults: null, settings: null });
@@ -75,7 +74,7 @@ export function friendlyError(e, scope = "") {
 }
 
 /* ---------- 設定快照 / 套用 ---------- */
-const snapshotSettings = () => ({ theme: snapshotTheme(), shortcuts: [...state.shortcuts], dockVisible: state.dockVisible !== false, apps: snapshotApps(), lobby: snapshotLobby(), cards: snapshotCards(), menu: snapshotMenu(), nickname: state.nickname || "", storage: { ...state.storage }, calendarIds: snapshotCalendarIds(), lineBotToken: snapshotLineBotToken(), lineRelayUrl: snapshotLineRelayUrl(), lineBotIds: snapshotLineBotIds(), autoLogin: snapshotAutoLogin(), tips: snapshotTips() });
+const snapshotSettings = () => ({ theme: snapshotTheme(), shortcuts: [...state.shortcuts], dockVisible: state.dockVisible !== false, apps: snapshotApps(), lobby: snapshotLobby(), cards: snapshotCards(), menu: snapshotMenu(), nickname: state.nickname || "", storage: { ...state.storage }, calendarIds: snapshotCalendarIds(), lineBotToken: snapshotLineBotToken(), lineRelayUrl: snapshotLineRelayUrl(), lineBotIds: snapshotLineBotIds(), autoLogin: snapshotAutoLogin() });
 
 function applySettings(s) {
   if (!s) return;
@@ -104,7 +103,6 @@ function applySettings(s) {
       for (const [k, v] of Object.entries(s.readReminders)) if (typeof v === "number" && !(k in m)) m[k] = v;
       state.readReminders = m;
     }
-    applyTips(s.tips); // 操作提示說明開關（舊設定檔沒有這欄 = 開啟）
     applyAutoLogin(s.autoLogin); // 自動登入開關（舊設定檔沒有這欄 = 關閉）
     applyMenu(s.menu); // 菜單設定：格式大小、排序方式、自訂編號（舊設定檔沒有 menu 時不動）
     applyCards(s.cards); // 生活圖卡設定：格式大小、排序方式、自訂編號（舊設定檔沒有 cards 時不動）
@@ -350,7 +348,6 @@ on("menu:view", scheduleSettingsSave); // 菜單格式大小
 on("apps:view", scheduleSettingsSave); // 格式大小（圖卡/清單、大小、每行數量）
 on("storage:change", scheduleSettingsSave);
 on("autologin:change", scheduleSettingsSave);
-on("tips:change", scheduleSettingsSave); // 操作提示說明開關 // 自動登入開關
 on("linebotids:change", scheduleSettingsSave); // LINE Bot（Token、接收對象）
 on("calendarids:change", scheduleSettingsSave); // 家庭日曆 ID設定 // 儲存位置（我的筆記 / 記帳本）
 

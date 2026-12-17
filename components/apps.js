@@ -3,7 +3,6 @@
 import { state } from "../core/store.js";
 import { orderedApps } from "../core/apps-model.js";
 import { appIcon, fixAppIcons } from "../core/app-icon.js";
-import { showTipHint } from "../core/tips.js";
 import { openBrowserWindow } from "../core/browser-window.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -36,8 +35,8 @@ export function renderApps(el, services) {
     const dim = svc || f.plugin ? "" : "opacity-60";
     // 插件：inApp＝站內懸浮視窗（點擊被攔截；保留 href 讓長按/右鍵仍可用新分頁開）；否則開新分頁（noopener，不讓對方網頁控制本頁）。內建服務：走路由
     const open = f.plugin
-      ? (cls, inner) => `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" title="${esc(f.url)}" data-tip="apps-plugin"${f.inApp ? ` data-plugin-float="${esc(f.id)}"` : ""} class="${cls}">${inner}</a>`
-      : (cls, inner) => `<button data-action="nav" data-feature="${esc(f.id)}" data-tip="apps-open" class="${cls}">${inner}</button>`;
+      ? (cls, inner) => `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" title="${esc(f.url)}"${f.inApp ? ` data-plugin-float="${esc(f.id)}"` : ""} class="${cls}">${inner}</a>`
+      : (cls, inner) => `<button data-action="nav" data-feature="${esc(f.id)}" class="${cls}">${inner}</button>`;
     const name = esc(f.name);
     const icon = `<span class="${c.box} rounded-2xl theme-bg-light overflow-hidden flex items-center justify-center shrink-0 ${list ? "" : c.gap}">${appIcon(f, c.icon)}</span>`;
     if (list) {
@@ -67,5 +66,4 @@ export function renderApps(el, services) {
     e.preventDefault();
     openBrowserWindow({ title: p.name, url: p.url });
   };
-  showTipHint("apps");
 }

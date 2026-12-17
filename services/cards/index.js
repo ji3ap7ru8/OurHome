@@ -2,7 +2,6 @@
 import { KINDS, MAX_CODES, cardsApi } from "./data.js";
 import { code39Svg, isCode39 } from "./code39.js";
 import { state, on } from "../../core/store.js";
-import { showTipHint, closeTips } from "../../core/tips.js";
 import { orderedCards, setCardItems, takeOpenCard } from "../../core/cards-model.js";
 import { showToast } from "../../core/toast.js";
 
@@ -78,7 +77,7 @@ function face(c, big = false, only = null, detail = false) {
   const img = c.kind === "車牌號碼" ? "" : safeImg(c.imageUrl); // 舊資料的內容圖片
   const pic = img ? `<img src="${esc(img)}" alt="${esc(c.name)}" class="max-w-full rounded-lg" style="max-height:${big ? "50vh" : "14rem"}">` : "";
   const multi = codes.length + (img ? 1 : 0) > 1;
-  const wrap = (key, html) => detail ? `<button type="button" data-full="${key}" data-tip="cards-zoom" class="w-full flex justify-center active:scale-[0.98] transition">${html}</button>` : html;
+  const wrap = (key, html) => detail ? `<button type="button" data-full="${key}" class="w-full flex justify-center active:scale-[0.98] transition">${html}</button>` : html;
   const parts = [];
   if (pic && (only === null || only === "pic")) parts.push(wrap("pic", pic));
   codes.forEach((x, i) => { if (only === null || only === i) parts.push(wrap(i, codeBlock(c, x, big, codes.length > 1 && only === null, !!img))); });
@@ -110,7 +109,7 @@ function render() {
   const gap = list ? "gap-3" : cols === 3 ? "gap-3" : "gap-4";
   const items = orderedCards(cards, state.cardsSort.sort); // 預設 / 名稱 / 自訂
   const html = items.map((k) => list
-    ? `<button data-open="${k.id}" data-tip="${kindTip(k.kind)}" class="flat-card w-full rounded-2xl ${c.pad} flex items-center gap-4 active:scale-[.98] transition text-left">
+    ? `<button data-open="${k.id}" class="flat-card w-full rounded-2xl ${c.pad} flex items-center gap-4 active:scale-[.98] transition text-left">
         <span class="flat-ibox ${c.box} rounded-2xl overflow-hidden flex items-center justify-center shrink-0">${iconHtml(k, c.icon)}</span>
         <span class="flex-1 min-w-0">
           <span class="${c.name} font-bold text-slate-800 dark:text-slate-100 block truncate">${esc(k.name)}</span>
@@ -118,7 +117,7 @@ function render() {
         </span>
         <i class="fa-solid fa-chevron-right text-xs text-slate-400 dark:text-slate-500 shrink-0"></i>
       </button>`
-    : `<button data-open="${k.id}" data-tip="${kindTip(k.kind)}" class="flat-card min-w-0 rounded-3xl ${c.pad} flex flex-col items-center active:scale-95 transition">
+    : `<button data-open="${k.id}" class="flat-card min-w-0 rounded-3xl ${c.pad} flex flex-col items-center active:scale-95 transition">
         <span class="flat-ibox ${c.box} rounded-2xl overflow-hidden flex items-center justify-center shrink-0 mb-3">${iconHtml(k, c.icon)}</span>
         <span class="${c.name} font-bold text-slate-800 dark:text-slate-100 text-center break-words w-full">${esc(k.name)}</span>
         <span class="${c.kind} font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${esc(k.kind)}</span>
@@ -162,7 +161,7 @@ function renderDetail() {
   setPage("detail"); // 詳細頁：整個背景（含上方標題列、下方底欄區）一起模糊，見 app.css
   const h = hdrTitle();
   if (h) h.innerHTML = `<div class="flex items-center gap-3 min-w-0">
-        <button data-tip="cards-back" data-back class="flat-chip rounded-2xl px-4 py-2 font-bold active:scale-95 transition shrink-0"><i class="fa-solid fa-chevron-left"></i> 返回</button>
+        <button data-back class="flat-chip rounded-2xl px-4 py-2 font-bold active:scale-95 transition shrink-0"><i class="fa-solid fa-chevron-left"></i> 返回</button>
         <h2 class="text-xl font-extrabold text-slate-900 dark:text-slate-100 truncate min-w-0">${esc(c.name)}</h2>
       </div>`; // 返回鈕 + 名稱搬到頂部列左側（取代原本的標題）
   root.innerHTML = `
@@ -171,7 +170,6 @@ function renderDetail() {
       <p class="text-center text-sm font-bold text-slate-600 dark:text-slate-300 mt-4"><i class="fa-solid fa-magnifying-glass-plus"></i> 點擊任一內容可單獨放大</p>
     </div>`;
   fixPics(root);
-  showTipHint("cards-detail");
 }
 
 function openFullscreen(c, only = null) {
@@ -180,7 +178,7 @@ function openFullscreen(c, only = null) {
   o.setAttribute("data-card-fs", "");
   o.className = "absolute inset-0 z-[100] flex items-center justify-center bg-white/90 dark:bg-slate-950/90 backdrop-blur-2xl"; // 放大時整個畫面蓋上主題底色（淺色=白、深色=黑）+ 模糊
   o.innerHTML = `
-    <button data-tip="cards-x" data-x aria-label="關閉" class="absolute top-6 right-6 w-11 h-11 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 shadow text-xl text-slate-700 dark:text-slate-100 z-10"><i class="fa-solid fa-xmark"></i></button>
+    <button data-x aria-label="關閉" class="absolute top-6 right-6 w-11 h-11 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 shadow text-xl text-slate-700 dark:text-slate-100 z-10"><i class="fa-solid fa-xmark"></i></button>
     <div data-card class="bg-white rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 flex items-center justify-center transition-transform duration-200" style="width:85vw;max-width:28rem;touch-action:none">${face(c, true, only)}</div>
     <div class="absolute bottom-8 text-sm font-semibold text-slate-600 dark:text-slate-200 bg-white/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-full px-4 py-2 pointer-events-none">單擊切換橫／直向 ｜ 雙指可縮放</div>`;
   const card = o.querySelector("[data-card]");
@@ -207,7 +205,7 @@ function openForm(c = null) {
     <div data-row class="flex items-center gap-2">
       <input data-label value="${esc(x.label || "")}" maxlength="10" placeholder="備註" aria-label="備註（選填）" class="${input} !w-20 shrink-0 !px-2">
       <input data-value value="${esc(x.value || "")}" maxlength="500" aria-label="內容" class="${input} min-w-0 flex-1">
-      <button type="button" data-tip="cards-delrow" data-delrow aria-label="刪除這筆" class="w-10 h-10 rounded-xl bg-slate-200 text-slate-600 shrink-0 active:scale-90 transition"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" data-delrow aria-label="刪除這筆" class="w-10 h-10 rounded-xl bg-slate-200 text-slate-600 shrink-0 active:scale-90 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>`;
   const m = document.createElement("div");
   m.className = "fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4";
@@ -220,14 +218,14 @@ function openForm(c = null) {
         <div class="font-bold text-sm"><span data-codelabel>內容</span>（可新增多個）</div>
         <p data-hint class="text-xs font-semibold text-slate-500 mb-2"></p>
         <div data-rows class="space-y-2">${(start.length ? start : [{}]).map(row).join("")}</div>
-        <button type="button" data-tip="cards-addrow" data-addrow class="mt-2 w-full py-2 rounded-xl border-2 border-dashed border-slate-300 text-slate-600 font-bold text-sm active:scale-95 transition"><i class="fa-solid fa-plus"></i> 新增一筆內容</button>
+        <button type="button" data-addrow class="mt-2 w-full py-2 rounded-xl border-2 border-dashed border-slate-300 text-slate-600 font-bold text-sm active:scale-95 transition"><i class="fa-solid fa-plus"></i> 新增一筆內容</button>
       </div>
       <label class="font-bold text-sm block">圖卡圖示連結（選填，https 圖片直接連結）<input name="iconUrl" type="url" value="${esc(d.iconUrl)}" placeholder="https://.../icon.png" class="${input}"></label>
       ${d.imageUrl ? `<label class="font-bold text-sm block">內容圖片連結（舊資料，可清空）<input name="imageUrl" type="url" value="${esc(d.imageUrl)}" class="${input}"></label>` : ""}
       <p data-err class="text-red-600 font-bold text-sm hidden"></p>
       <div class="flex gap-2 pt-1">
-        <button type="submit" data-tip="cards-save" class="flat-btn flex-1 text-white py-3 rounded-xl font-bold text-base active:scale-95 transition">儲存</button>
-        <button type="button" data-tip="cards-cancel" data-close class="px-5 py-3 rounded-xl font-bold bg-slate-200 text-slate-800">取消</button>
+        <button type="submit" class="flat-btn flex-1 text-white py-3 rounded-xl font-bold text-base active:scale-95 transition">儲存</button>
+        <button type="button" data-close class="px-5 py-3 rounded-xl font-bold bg-slate-200 text-slate-800">取消</button>
       </div>
     </form>`;
   const f = m.querySelector("form");
@@ -305,7 +303,6 @@ export default {
     loaded = false; cards = [];
     render();
     refresh();
-    showTipHint("cards");
     off = cardsApi.onChange(() => { if (root) refresh(); });
     // ︙ 生活圖卡設定改了格式 / 排序 → 清單頁立刻重畫（詳細頁不動）
     const redraw = () => { if (root && view.page === "list") render(); };
@@ -317,5 +314,5 @@ export default {
         run(() => cardsApi.remove(id));
       })];
   },
-  unmount() { closeTips(); hdrTitle()?.removeEventListener("click", onHeaderClick); headerList(); setPage(null); document.querySelectorAll("#appContainer > [data-card-fs]").forEach((n) => n.remove()); off?.(); off = null; offView.forEach((f) => f()); offView = []; setCardItems([]); root?.remove(); root = null; },
+  unmount() { hdrTitle()?.removeEventListener("click", onHeaderClick); headerList(); setPage(null); document.querySelectorAll("#appContainer > [data-card-fs]").forEach((n) => n.remove()); off?.(); off = null; offView.forEach((f) => f()); offView = []; setCardItems([]); root?.remove(); root = null; },
 };
