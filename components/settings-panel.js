@@ -167,8 +167,8 @@ function renderNickname(force) {
   input.placeholder = on ? "" : "訪客暱稱";
   const note = $("nicknameNote");
   if (note) note.textContent = on
-    ? "大廳會顯示「Google帳號(暱稱)」，設定會同步儲存到你的 Google 雲端硬碟。私人端的我的筆記、記帳本也依這個暱稱分區。"
-    : "訪客暱稱每次進入會隨機產生；私人端依暱稱分區儲存全部設定與資料，下次輸入同一個暱稱即可讀回。";
+    ? "大廳會顯示「Google帳號(暱稱)」，設定會同步儲存到你的 Google 雲端硬碟。"
+    : "訪客暱稱每次進入會隨機產生；訪客的設定與資料只暫存在這個畫面。";
   if (force || document.activeElement !== input) input.value = on ? (effectiveNickname() || state.account?.name || "") : state.nickname;
 }
 

@@ -20,11 +20,9 @@ const STORE_NOTE = {
   none: { icon: "fa-user-secret", cls: "warn", text: "目前儲存位置為「不保存」，只會暫存資料，重整網頁將會清除。（可到 設定 > 儲存位置 變更）" },
   google: { icon: "fa-brands fa-google-drive", cls: "info", text: "新增帳目將儲存至個人雲端硬碟中，資料如過大將佔用個人雲端空間需注意。" },
   server: { icon: "fa-server", cls: "ok", text: "新增帳目將儲存至伺服器中，依使用者帳號分區存放。" },
-  private: { icon: "fa-lock", cls: "ok", text: "新增帳目將儲存至私人端中，隱密性極高。" },
 };
 const noteFor = (mode) => {
   const warn = (text) => ({ icon: "fa-triangle-exclamation", cls: "warn", text });
-  if (mode === "private" && !isFirebaseConfigured("private")) return warn("未設定私人端，只會暫存資料，重整網頁將會清除。");
   if (mode === "google" && !state.isLoggedIn) return warn("請先登入Google再新增帳目，否則只會暫存資料，重整網頁將會清除。");
   if (mode === "server") {
     if (!isFirebaseConfigured("server")) return warn("未設定伺服器，只會暫存資料，重整網頁將會清除。");
@@ -173,7 +171,7 @@ async function reload() {
 
 export default {
   id: "記帳",
-  storageKey: "ledger", // 儲存位置由使用者在「設定 → 資料管理 → 儲存位置」選（不保存 / Google 雲端 / Firebase 私人端）
+  storageKey: "ledger", // 儲存位置由使用者在「設定 → 資料管理 → 儲存位置」選（不保存 / Google 雲端）
   access: "private",
   mount(el, ctx) {
     alive = true;

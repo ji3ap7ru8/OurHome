@@ -63,15 +63,12 @@ function updateBanner() {
   const outlet = document.getElementById("viewOutlet");
   outlet?.querySelector("[data-cloud-banner]")?.remove();
   // 我的筆記 / 記帳本（storageKey）：只有在「設定 → 儲存位置」選了 Firebase 私人端才需要這個提醒
-  const target = active?.storageKey ? (state.storage[active.storageKey] === "private" ? "private" : null) : active?.storage;
+  const target = active?.storageKey ? null : active?.storage;
   if (!target || !outlet) return;
   const c = state.cloud;
   if (c[target] === "ok") return;
-  if (target === "private") {
-    // 私人端不用登入也能用：訪客沒設定 / 沒連線時不打擾（本來就只存記憶體）
-    if (!state.isLoggedIn && ["off", "unset"].includes(c.private)) return;
-  } else if (c.mode !== "google" || !state.isLoggedIn) return;
-  const name = target === "server" ? "家庭共用資料庫" : "私人資料庫";
+  if (c.mode !== "google" || !state.isLoggedIn) return;
+  const name = "家庭共用資料庫";
   const why = { loading: "連線中…", unset: "尚未設定 firebaseConfig", error: c.detail?.[target] || "連線失敗", off: "尚未連線" }[c[target]] || "尚未連線";
   const el = document.createElement("div");
   el.dataset.cloudBanner = "";

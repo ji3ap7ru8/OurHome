@@ -108,10 +108,7 @@ export function setMode(id, value) {
 // 大廳區塊標題旁顯示的文字（顯示方式的名稱）
 export const modeLabelOf = (id) => { const v = getMode(id); if (isLedgerMode(id, v)) return ledgerParts(v).map((x) => modeOptions(id).find((o) => o.value === x).label).join("、"); return isCatMode(id, v) ? v.slice(4) : modeOptions(id).find((o) => o.value === v)?.label || ""; };
 
-// 帳密庫：配合帳密安全性，只有「儲存位置」設為 Google 雲端（個人雲端）時才能在大廳顯示；否則上鎖、一律關閉
-export const LOCKED_MSG = "配合帳密安全性，該服務只能儲存個人雲端內";
-export const isLocked = (id) => id === "帳密庫" && state.storage?.vault !== "google";
-export const isShown = (id) => !isLocked(id) && state.lobby.shown.includes(id); // 預設全部關閉，要在「顯示管理」自己開
+export const isShown = (id) => state.lobby.shown.includes(id); // 預設全部關閉，要在「顯示管理」自己開
 
 // 顯示管理清單：已啟用的應用，依「所有應用」目前的排序方式
 export const lobbyCandidates = () => [...orderedApps().filter((a) => !a.plugin), ...(hasQuickPlugins() ? [QUICK_APP] : [])];
@@ -131,7 +128,6 @@ export const lobbyOrdered = () => {
 
 export function setShown(id, on) {
   if (!lobbyCandidates().some((a) => a.id === id)) return false;
-  if (on && isLocked(id)) return false;
   const has = state.lobby.shown.includes(id);
   if (on === has) return false;
   state.lobby.shown = on ? [...state.lobby.shown, id] : state.lobby.shown.filter((x) => x !== id);

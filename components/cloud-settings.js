@@ -21,7 +21,7 @@ const isBusy = (key) => (state.cloud.busy || []).includes(key);
 // 回傳 [色調, 文字, 是否同步中]。只要該資料來源正在載入 / 同步 / 匯入匯出，就一律顯示「同步中…」
 function rowInfo(key) {
   const c = state.cloud;
-  const syncing = c.syncing && (key === "private" || state.isLoggedIn);
+  const syncing = c.syncing && (state.isLoggedIn);
   if (c[key] === "loading" || isBusy(key) || syncing) return ["amber", "同步中…", true];
   if (key === "drive") {
     if (!state.isLoggedIn) return ["slate", "訪客模式", false];
@@ -76,7 +76,6 @@ function paintInputs() {
   // 伺服器：要登入 Google 才能用；私人端：不管有沒有登入都能用
   const rows = [
     ["firebaseServerInput", state.isLoggedIn && state.cloud.mode === "google"],
-    ["firebasePrivateInput", true],
   ];
   rows.forEach(([i, enabled]) => {
     const input = $(i);
@@ -88,14 +87,13 @@ function paintInputs() {
     input.classList.toggle("dark:bg-slate-800", !enabled);
   });
   $("firebaseServerInput").placeholder = "貼上伺服器 firebaseConfig...";
-  $("firebasePrivateInput").placeholder = "貼上私人 firebaseConfig...";
 }
 
-// ---- 儲存位置（我的筆記 / 記帳本 / 值班表 / 帳密庫）----
-const STORE_KEYS = ["memos", "ledger", "duty", "vault"];
+// ---- 儲存位置（我的筆記 / 記帳本 / 值班表）----
+const STORE_KEYS = ["memos", "ledger", "duty"];
 const radios = (key) => document.querySelectorAll(`input[name="store-${key}"]`);
 const picked = (key) => document.querySelector(`input[name="store-${key}"]:checked`)?.value || "none";
-const MODE_TEXT = { none: "不保存", google: "Google 雲端", server: "Firebase 伺服器", private: "Firebase 私人端" };
+const MODE_TEXT = { none: "不保存", google: "Google 雲端", server: "Firebase 伺服器" };
 
 // 把「已生效的設定」畫回選項（只在設定改變 / 登入狀態改變時呼叫，避免蓋掉使用者還沒按儲存的選擇）
 function paintStorageChoice() {
@@ -111,12 +109,10 @@ function paintStorage() {
   const canGoogle = state.isLoggedIn && state.cloud.mode === "google";
   STORE_KEYS.forEach((k) => {
     radios(k).forEach((r) => {
-      const locked = !!r.parentElement.dataset.storeLocked; // 帳密庫的伺服器 / 私人端：永遠上鎖
-      const off = locked || (r.value === "google" && !canGoogle);
+      const off = (r.value === "google" && !canGoogle);
       r.disabled = off;
       r.nextElementSibling?.classList.toggle("opacity-40", off);
       r.parentElement.classList.toggle("cursor-not-allowed", off);
-      if (locked) r.checked = false;
       if (off && r.checked) {
         r.checked = false;
         const fb = [...radios(k)].find((x) => x.value === (state.storage[k] === "google" ? "none" : state.storage[k] || "none"));
@@ -161,7 +157,6 @@ function paintAll() {
   const spins = [
     paintBadge("statusGoogleBadge", "drive"),
     paintBadge("statusFirebaseServerBadge", "server"),
-    paintBadge("statusFirebasePrivateBadge", "private"),
   ];
   const head = $("statusSyncBadge");
   if (head) { const on = spins.some(Boolean); head.classList.toggle("hidden", !on); head.classList.toggle("flex", on); }
@@ -190,26 +185,22 @@ export function mountCloudSettings() {
     "drive-import": () => pickJson(importDriveConfigFile),
     "fb-save": () => saveFirebaseConfigs({
       server: $("firebaseServerInput").disabled ? null : $("firebaseServerInput").value, // 未登入時伺服器框上鎖，略過
-      private: $("firebasePrivateInput").value,
     }),
-    // 儲存位置卡片的〔儲存位置設定〕：套用 我的筆記 / 記帳本 / 值班表 / 帳密庫 的儲存位置
+    // 儲存位置卡片的〔儲存位置設定〕：套用 我的筆記 / 記帳本 / 值班表 的儲存位置
     "storage-save": async () => {
-      await saveFirebaseConfigs({}, { memos: picked("memos"), ledger: picked("ledger"), duty: picked("duty"), vault: picked("vault") });
-      paintStorageChoice(); // 沒套用成功的選項（例如私人端沒連上）退回目前實際的儲存位置
+      await saveFirebaseConfigs({}, { memos: picked("memos"), ledger: picked("ledger"), duty: picked("duty") });
+      paintStorageChoice(); // 沒套用成功的選項（例如伺服器沒連上）退回目前實際的儲存位置
     },
     "bundle-export": () => exportBundle(),
     "bundle-import": () => pickJson(importBundleFile),
   });
 
-  // 帳密庫上鎖的選項：點了只顯示說明，不能選
-  document.addEventListener("click", (e) => { if (e.target.closest?.("[data-store-locked]")) showToast("配合帳密安全性，該服務只能儲存至個人雲端內", 4000); });
   on("cloud:change", paintAll);
   on("auth:change", () => { paintAll(); paintStorageChoice(); });
   on("storage:sync", paintStorageChoice);
   on("storage:change", paintStorageChoice);
-  on("cloud:config", ({ server, private: priv }) => {
+  on("cloud:config", ({ server }) => {
     $("firebaseServerInput").value = configToText(server);
-    $("firebasePrivateInput").value = configToText(priv);
   });
   paintAll();
   paintStorageChoice();

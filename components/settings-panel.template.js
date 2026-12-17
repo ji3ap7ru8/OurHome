@@ -62,16 +62,6 @@ export const settingsPanelTemplate = `
                                 離線
                             </span>
                         </div>
-                        <div class="bg-slate-50 dark:bg-slate-700/40 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-user-shield text-orange-500 text-xs w-4 text-center"></i>
-                                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">firebase 私人端</span>
-                            </div>
-                            <span id="statusFirebasePrivateBadge" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                離線
-                            </span>
-                        </div>
                     </div>
 
                     <!-- 自動登入（不登出）：預設關閉；開關值存在 Google 雲端硬碟 -->
@@ -362,7 +352,7 @@ export const settingsPanelTemplate = `
                     </div>
                 </div>
 
-                <!-- 儲存位置 (預設收合)：我的筆記、記帳本各自選 不保存 / Google 雲端 / Firebase 私人端（components/cloud-settings.js 處理） -->
+                <!-- 儲存位置 (預設收合)：我的筆記、記帳本各自選 不保存 / Google 雲端（components/cloud-settings.js 處理） -->
                 <div id="cardStorage" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all">
                     <button data-tip="set-store" data-accordion-trigger="storage" aria-expanded="false" aria-controls="contentStorage" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
                         <div class="flex items-center gap-3">
@@ -371,7 +361,7 @@ export const settingsPanelTemplate = `
                             </div>
                             <div>
                                 <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">儲存位置</h3>
-                                <p class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">我的筆記、記帳本、值班表、帳密庫要存到哪裡</p>
+                                <p class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">我的筆記、記帳本、值班表要存到哪裡</p>
                             </div>
                         </div>
                         <i class="fa-solid fa-chevron-down text-xs text-slate-400 acc-arrow"></i>
@@ -381,7 +371,7 @@ export const settingsPanelTemplate = `
                             <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-3">
             <div class="space-y-1.5">
                 <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-note-sticky text-xs text-orange-500"></i>我的筆記<span data-store-status="memos" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-4 gap-1">
+                <div class="grid grid-cols-3 gap-1">
                 <label data-tip="set-store-google" class="cursor-pointer block">
                     <input type="radio" name="store-memos" value="google" class="peer sr-only">
                     <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
@@ -400,17 +390,11 @@ export const settingsPanelTemplate = `
                         <i class="fa-solid fa-server text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">快速</span>
                     </span>
                 </label>
-                <label data-tip="set-store-private" class="cursor-pointer block">
-                    <input type="radio" name="store-memos" value="private" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-fire text-sm"></i><span class="leading-tight">Firebase<br>私人端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">隱私高</span>
-                    </span>
-                </label>
                 </div>
             </div>
             <div class="space-y-1.5">
                 <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-book text-xs text-orange-500"></i>記帳本<span data-store-status="ledger" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-4 gap-1">
+                <div class="grid grid-cols-3 gap-1">
                 <label data-tip="set-store-google" class="cursor-pointer block">
                     <input type="radio" name="store-ledger" value="google" class="peer sr-only">
                     <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
@@ -429,17 +413,11 @@ export const settingsPanelTemplate = `
                         <i class="fa-solid fa-server text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">快速</span>
                     </span>
                 </label>
-                <label data-tip="set-store-private" class="cursor-pointer block">
-                    <input type="radio" name="store-ledger" value="private" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-fire text-sm"></i><span class="leading-tight">Firebase<br>私人端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">隱私高</span>
-                    </span>
-                </label>
                 </div>
             </div>
             <div class="space-y-1.5">
                 <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-xs text-orange-500"></i>值班表<span data-store-status="duty" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-4 gap-1">
+                <div class="grid grid-cols-3 gap-1">
                 <label data-tip="set-store-google" class="cursor-pointer block">
                     <input type="radio" name="store-duty" value="google" class="peer sr-only">
                     <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
@@ -458,44 +436,9 @@ export const settingsPanelTemplate = `
                         <i class="fa-solid fa-server text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">快速</span>
                     </span>
                 </label>
-                <label data-tip="set-store-private" class="cursor-pointer block">
-                    <input type="radio" name="store-duty" value="private" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-fire text-sm"></i><span class="leading-tight">Firebase<br>私人端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">隱私高</span>
-                    </span>
-                </label>
                 </div>
             </div>
-            <div class="space-y-1.5">
-                <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-key text-xs text-orange-500"></i>帳密庫<span data-store-status="vault" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-4 gap-1">
-                <label data-tip="set-store-google" class="cursor-pointer block">
-                    <input type="radio" name="store-vault" value="google" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-brands fa-google-drive text-sm"></i><span class="leading-tight">Google<br>雲端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">安全</span>
-                    </span>
-                </label>
-                <label data-tip="set-store-none" class="cursor-pointer block">
-                    <input type="radio" name="store-vault" value="none" class="peer sr-only" checked>
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-ban text-sm"></i><span class="leading-tight">不保存<br>&nbsp;</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">預設</span>
-                    </span>
-                </label>
-                <label data-tip="set-store-locked" data-store-locked="1" class="cursor-not-allowed block opacity-50">
-                    <input type="radio" name="store-vault" value="server" class="peer sr-only" disabled>
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-lock text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">已鎖定</span>
-                    </span>
-                </label>
-                <label data-tip="set-store-locked" data-store-locked="1" class="cursor-not-allowed block opacity-50">
-                    <input type="radio" name="store-vault" value="private" class="peer sr-only" disabled>
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-lock text-sm"></i><span class="leading-tight">Firebase<br>私人端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">已鎖定</span>
-                    </span>
-                </label>
-                </div>
-            </div>
-            <p class="text-[10px] text-slate-400 leading-relaxed">選好後按下方〔儲存位置設定〕才會生效。「不保存」只留在目前畫面，關閉或重新整理就清除；「Google 雲端」要先登入，存在你的雲端硬碟隱藏資料夾；「Firebase 伺服器」使用家庭共用的伺服器資料庫（目前僅供選擇）；「Firebase 私人端」要先在下方「資料管理」設定並儲存私人端 firebaseConfig。帳密庫因帳密安全性，只能選「Google 雲端」或「不保存」。</p>
+            <p class="text-[10px] text-slate-400 leading-relaxed">選好後按下方〔儲存位置設定〕才會生效。「不保存」只留在目前畫面，關閉或重新整理就清除；「Google 雲端」要先登入，存在你的雲端硬碟隱藏資料夾；「Firebase 伺服器」使用家庭共用的伺服器資料庫（目前僅供選擇）。</p>
 
                                 <button data-tip="set-store-save" data-action="storage-save" class="w-full py-2.5 rounded-xl theme-bg-primary text-white text-xs font-bold soft-shadow-sm hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-floppy-disk"></i> 儲存位置設定
@@ -592,24 +535,6 @@ export const settingsPanelTemplate = `
                                 </div>
                             </div>
 
-                            <!-- 私人端 Private：內容預設收合 -->
-                            <div class="bg-slate-50 dark:bg-slate-700/30 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                                <button type="button" data-tip="set-fold" data-tip-name="firebaseConfig 私人端" data-fold-trigger="fbPrivate" aria-expanded="false" class="w-full p-3 flex items-center justify-between gap-2 text-left">
-                                    <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-user-shield text-xs text-orange-500"></i>
-                                        <span>firebaseConfig (私人端 Private)</span>
-                                    </span>
-                                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 acc-arrow"></i>
-                                </button>
-                                <div class="acc-body" data-fold-body="fbPrivate">
-                                    <div class="acc-inner">
-                                        <div class="px-3 pb-3 space-y-2">
-                                            <textarea id="firebasePrivateInput" rows="2" disabled placeholder="貼上私人 firebaseConfig..." class="w-full px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-[11px] text-slate-700 dark:text-slate-200 focus:outline-none focus:border-orange-500 resize-none disabled:opacity-50 disabled:cursor-not-allowed"></textarea>
-                                            <p class="text-[10px] text-slate-400 leading-relaxed">不需登入也能使用；登入 Google 後會一併存到你的雲端硬碟，換手機自動帶入。</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
 
                             <button id="firebaseSaveBtn" data-tip="set-fb-save" data-action="fb-save" class="w-full py-2.5 rounded-xl theme-bg-primary text-white text-xs font-bold soft-shadow-sm hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-floppy-disk"></i> 儲存並同步

@@ -80,7 +80,7 @@ export function splitConfig(cfg) {
     s.apps = plugins !== undefined && !isDefault("plugins", plugins) ? s.apps : rest;
   }
   const server = cfg.firebaseServer && !same(cfg.firebaseServer, base.firebaseServer) ? cfg.firebaseServer : null;
-  return { def: { ...base }, settings: s, server, priv: cfg.firebasePrivate ?? null };
+  return { def: { ...base }, settings: s, server };
 }
 
 // 合併：settings 檔裡有的用 settings（使用者的），沒有的用 default 檔的預設參數
@@ -93,7 +93,6 @@ export function joinConfig(def, set) {
   return {
     version: 1,
     firebaseServer: set?.firebaseServer || d.firebaseServer || null,
-    firebasePrivate: set?.firebasePrivate || d.firebasePrivate || null, // d.firebasePrivate：相容舊版 default 檔
     defaults: pickDefaults(d),
     settings: Object.keys(st).length ? st : null,
   };
@@ -116,7 +115,7 @@ export async function writeConfig(token, ids, cfg, withDefault = false) {
   const out = ids || {};
   const { def, settings, server, priv } = splitConfig(cfg);
   if (withDefault) out.default = await writeJsonFile(token, out.default, F.default, { ...meta("default"), ...def });
-  out.settings = await writeJsonFile(token, out.settings, F.settings, { ...meta("settings"), firebaseServer: server, firebasePrivate: priv, settings });
+  out.settings = await writeJsonFile(token, out.settings, F.settings, { ...meta("settings"), firebaseServer: server, settings });
   if (!out.notify) out.notify = await writeJsonFile(token, null, F.notify, { ...meta("notify"), items: [] });
   return out;
 }

@@ -31,7 +31,6 @@ import ledger from "../services/ledger/index.js";
 import bowl from "../services/bowl/index.js";
 import menu from "../services/menu/index.js";
 import duty from "../services/duty/index.js";
-import vault from "../services/vault/index.js";
 import linepush from "../services/linepush/index.js";
 
 export function bootstrap() {
@@ -76,7 +75,6 @@ export function bootstrap() {
   registerService(bowl);
   registerService(menu);
   registerService(duty);
-  registerService(vault);
   registerService(linepush);
   initRouter();
   navigate("大廳");
