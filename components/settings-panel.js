@@ -1,9 +1,8 @@
 // 右側滑出式系統設定視窗：網頁狀態 / 個人化 / 資料管理
 import { settingsPanelTemplate } from "./settings-panel.template.js";
-import { availableFeatures, FONT_SCALE } from "../core/config.js";
+import { availableFeatures } from "../core/config.js";
 import { state, on } from "../core/store.js";
 import { registerActions, registerInputActions, registerChangeActions } from "../core/actions.js";
-import { setAppTheme, setThemeColor, setFontScale, stepFontSize } from "../core/theme.js";
 import { fillAvatar } from "../core/avatar.js";
 import { initAccordion, setAccordionOpen } from "../core/accordion.js";
 import { isEnabled } from "../core/apps-model.js";
@@ -18,10 +17,6 @@ import { setAutoLogin } from "../core/autologin.js";
 
 const $ = (id) => document.getElementById(id);
 
-const THEME_BTN_BASE =
-  "py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-all";
-const THEME_BTN_ACTIVE =
-  "py-2 rounded-xl border theme-border-primary theme-bg-light theme-text-primary text-xs font-bold flex items-center justify-center gap-1.5 transition-all";
 
 export function mountSettingsPanel(mountEl) {
   mountEl.innerHTML = settingsPanelTemplate;
@@ -29,12 +24,6 @@ export function mountSettingsPanel(mountEl) {
   mountLobbySettings();
 
   registerActions({
-    "set-theme": (el) => setAppTheme(el.dataset.theme),
-    "set-color": (el) => {
-      const { primary, light, dark, name } = el.dataset;
-      setThemeColor(primary, light, dark, name);
-    },
-    "font-step": (el) => stepFontSize(Number(el.dataset.delta)),
     "admin-open-verify": () => (state.isLoggedIn ? openAdminVerify() : showToast("請先登入 Google 帳號才能使用管理員功能")),
     "admin-lock": () => lockAdmin(),
     "shortcut-pick": (el) => openShortcutPicker(Number(el.dataset.index)),
@@ -49,7 +38,6 @@ export function mountSettingsPanel(mountEl) {
     },
   });
   registerInputActions({
-    "font-scale": (el) => setFontScale(el.value),
     nickname: (el) => setNickname(el.value),
   });
 
@@ -62,14 +50,12 @@ export function mountSettingsPanel(mountEl) {
   on("auth:change", paintAdmin);
   on("admin:change", paintAdmin);
   on("nickname:change", () => renderNickname(false));
-  on("theme:change", renderTheme);
   on("dock:change", () => { renderShortcutSlots(); refreshShortcutPicker(); });
   on("apps:change", renderShortcutSlots); // 管理應用：停用的應用不能選
 
   paintAdmin();
   renderAutoLogin();
   renderAuth({ isLoggedIn: state.isLoggedIn });
-  renderTheme(state.theme);
   renderNickname(true);
 }
 
@@ -109,7 +95,7 @@ function renderOpenState(mode) {
   $("settingsGearBtn")?.classList.toggle("hidden", mode !== "personal"); // 大廳設定：取消鈕左邊的齒輪 → 系統設定
   page.querySelectorAll('[data-only="system"]').forEach((el) => el.classList.toggle("hidden", mode === "personal")); // 大廳設定不含個人化功能
   const pt = $("personalTitle"); if (pt) pt.textContent = mode === "personal" ? "大廳設定" : "個人化";
-  const pd = $("personalDesc"); if (pd) pd.textContent = mode === "personal" ? "底部快捷功能" : "主題、主色調、字體與介面排版";
+  const pd = $("personalDesc"); if (pd) pd.textContent = mode === "personal" ? "底部快捷功能" : "暱稱與介面設定";
   const show = (el, visible) => el.classList.toggle("hidden", !visible);
   const setCard = (key, expanded) => setAccordionOpen(key, expanded);
 
@@ -202,33 +188,6 @@ function renderAuth({ isLoggedIn, account }) {
 }
 
 /* ---------- 主題 / 色調 / 字體連動 ---------- */
-function renderTheme(theme) {
-  const ids = { light: "themeLightBtn", dark: "themeDarkBtn", system: "themeSystemBtn" };
-  Object.entries(ids).forEach(([mode, id]) => {
-    $(id).className = theme.mode === mode ? THEME_BTN_ACTIVE : THEME_BTN_BASE;
-  });
-
-  $("themeModeLabel").innerText = { light: "淺色", dark: "深色", system: "跟隨系統" }[theme.mode] || "淺色";
-  $("colorSwatchName").innerText = theme.colorName;
-  document.querySelectorAll('[data-action="set-color"]').forEach((btn) => {
-    const selected = btn.dataset.name === theme.colorName;
-    btn.classList.remove("ring-sky-500");
-    btn.classList.toggle("ring-2", selected);
-    btn.classList.toggle("ring-offset-2", selected);
-    btn.classList.toggle("dark:ring-offset-slate-800", selected);
-    if (selected) btn.style.setProperty("--tw-ring-color", btn.dataset.primary);
-    else btn.style.removeProperty("--tw-ring-color");
-  });
-
-  const val = theme.fontScale;
-  let label = val + "%";
-  if (val === FONT_SCALE.default) label += " (標準)";
-  else if (val >= 130) label += " (長輩清晰)";
-  else if (val <= 85) label += " (精簡)";
-  $("fontScaleLabel").innerText = label;
-  $("fontSizeRange").value = val;
-}
-
 function renderAutoLogin() {
   const t = $("autoLoginToggle");
   if (t) t.checked = !!state.autoLogin;

@@ -42,10 +42,6 @@ export function resetTheme() {
   setAppTheme("light");
 }
 
-export function stepFontSize(delta) {
-  setFontScale(state.theme.fontScale + delta);
-}
-
 // 「跟隨系統」模式下，系統深淺色改變時即時同步
 if (media) {
   media.addEventListener("change", () => {
