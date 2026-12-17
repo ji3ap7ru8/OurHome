@@ -8,7 +8,6 @@ import { mountDock } from "../components/dock.js";
 import { mountBottomSheet } from "../components/bottom-sheet.js";
 import { mountSettingsPanel } from "../components/settings-panel.js";
 import { mountCalendarIds } from "../components/calendar-ids.js";
-import { mountAppsOptions } from "../components/apps-options.js";
 import { mountCardsOptions } from "../components/cards-options.js";
 import { mountMenuOptions } from "../components/menu-options.js";
 import { mountBowlOptions } from "../components/bowl-options.js";
@@ -41,16 +40,15 @@ export function bootstrap() {
   mountDock();
   mountBottomSheet(document.getElementById("bottomSheetMount"));
   mountSettingsPanel(document.getElementById("settingsMount"));
-  mountAppsOptions(document.getElementById("appsOptionsMount"));
-  const calMount = document.createElement("div"); // 家庭日曆的 ︙ ID設定視窗：掛在所有應用設定旁邊
+  const calMount = document.createElement("div"); // 家庭日曆的 ︙ ID設定視窗：掛在系統設定旁邊
   calMount.id = "calendarIdMount";
-  document.getElementById("appsOptionsMount").insertAdjacentElement("afterend", calMount);
+  document.getElementById("settingsMount").insertAdjacentElement("afterend", calMount);
   mountCalendarIds(calMount);
-  const cardsMount = document.createElement("div"); // 生活圖卡的 ︙ 生活圖卡設定視窗
+  const cardsMount = document.createElement("div"); // 生活圖卡的 ︙ 生活圖卡管理視窗
   cardsMount.id = "cardsOptionsMount";
   calMount.insertAdjacentElement("afterend", cardsMount);
   mountCardsOptions(cardsMount);
-  const menuMount = document.createElement("div"); // 菜單的 ︙ 菜單設定視窗
+  const menuMount = document.createElement("div"); // 菜單的 ︙ 菜單管理視窗
   menuMount.id = "menuOptionsMount";
   cardsMount.insertAdjacentElement("afterend", menuMount);
   mountMenuOptions(menuMount);

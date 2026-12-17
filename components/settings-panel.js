@@ -1,4 +1,4 @@
-// 右側滑出式系統設定視窗：網頁狀態 / 個人化 / 資料管理
+// 右側滑出式系統設定視窗：網頁狀態 / 個人化 / 資料管理 / 備份還原
 import { settingsPanelTemplate } from "./settings-panel.template.js";
 import { availableFeatures } from "../core/config.js";
 import { state, on } from "../core/store.js";
@@ -7,7 +7,6 @@ import { fillAvatar } from "../core/avatar.js";
 import { initAccordion, setAccordionOpen } from "../core/accordion.js";
 import { isEnabled } from "../core/apps-model.js";
 import { updateDockShortcut, setDockVisible } from "./dock.js";
-import { mountLobbySettings } from "./lobby-settings.js";
 import { setNickname, effectiveNickname } from "../core/nickname.js";
 import { showToast } from "../core/toast.js";
 import { mountLineBotIds } from "./line-bot-ids.js";
@@ -19,7 +18,6 @@ const $ = (id) => document.getElementById(id);
 export function mountSettingsPanel(mountEl) {
   mountEl.innerHTML = settingsPanelTemplate;
   initAccordion();
-  mountLobbySettings();
 
   registerActions({
     "shortcut-pick": (el) => openShortcutPicker(Number(el.dataset.index)),
@@ -45,7 +43,7 @@ export function mountSettingsPanel(mountEl) {
   on("autologin:change", renderAutoLogin);
   on("nickname:change", () => renderNickname(false));
   on("dock:change", () => { renderShortcutSlots(); refreshShortcutPicker(); });
-  on("apps:change", renderShortcutSlots); // 管理應用：停用的應用不能選
+  on("apps:change", renderShortcutSlots); // 伺服器預設值停用的應用不能選
 
   renderAutoLogin();
   renderAuth({ isLoggedIn: state.isLoggedIn });
@@ -57,7 +55,7 @@ let lastMode = null;
 function renderOpenState(mode) {
   const page = $("settingsPage");
   if (!page) return;
-  if (mode === lastMode) return; // 管理員驗證視窗開關也會觸發 overlay:change，設定視窗沒變就不要重畫（卡片會被收合）
+  if (mode === lastMode) return; // 登入視窗開關也會觸發 overlay:change，設定視窗沒變就不要重畫（卡片會被收合）
   lastMode = mode;
   
 
@@ -71,7 +69,6 @@ function renderOpenState(mode) {
   const cardPersonal = $("cardPersonal");
   const cardData = $("cardData");
   const cardBackup = $("cardBackup");
-  const cardLobby = [$("cardLobbyShow"), $("cardLobbyOrder")];
   const privacy = $("privacyNotice");
   const headerTitle = $("settingsHeaderTitle");
   const headerIcon = $("settingsHeaderIcon");
@@ -82,24 +79,15 @@ function renderOpenState(mode) {
     headerTitle.innerText = title;
     headerIcon.className = `${icon} text-base theme-text-primary`;
   };
-  $("settingsGearBtn")?.classList.toggle("hidden", mode !== "personal"); // 大廳設定：取消鈕左邊的齒輪 → 系統設定
-  page.querySelectorAll('[data-only="system"]').forEach((el) => el.classList.toggle("hidden", mode === "personal")); // 大廳設定不含個人化功能
-  const pt = $("personalTitle"); if (pt) pt.textContent = mode === "personal" ? "大廳設定" : "個人化";
-  const pd = $("personalDesc"); if (pd) pd.textContent = mode === "personal" ? "底部快捷功能" : "暱稱與介面設定";
   const show = (el, visible) => el.classList.toggle("hidden", !visible);
   const setCard = (key, expanded) => setAccordionOpen(key, expanded);
 
-  if (mode === "personal") {
-    setHeader("大廳設定", "fa-solid fa-palette");
-    show(cardStatus, false); show(cardData, false); show(cardBackup, false); show(privacy, false); show(cardPersonal, false); cardLobby.forEach((c) => c && show(c, true)); // 大廳設定：顯示管理 + 大廳排序
-  } else if (mode === "status") {
+  if (mode === "status") {
     setHeader("網頁狀態", "fa-solid fa-server");
-    show(cardStatus, true); show(privacy, true); show(cardPersonal, false); show(cardData, false); show(cardBackup, false); 
-    cardLobby.forEach((c) => c && show(c, false));
+    show(cardStatus, true); show(privacy, true); show(cardPersonal, false); show(cardData, false); show(cardBackup, false);
   } else {
     setHeader("系統設定", "fa-solid fa-gear");
-    show(cardStatus, true); show(privacy, true); show(cardPersonal, true); show(cardData, true); show(cardBackup, true); 
-    cardLobby.forEach((c) => c && show(c, false));
+    show(cardStatus, true); show(privacy, true); show(cardPersonal, true); show(cardData, true); show(cardBackup, true);
     setCard("personal", false);
     setCard("data", false);
     setCard("backup", false);
@@ -109,7 +97,6 @@ function renderOpenState(mode) {
   page.classList.add("translate-x-0");
 }
 
-/* ---------- 管理員卡片：上鎖 / 解鎖 ---------- */
 /* ---------- 暱稱 ---------- */
 // 輸入框顯示「目前生效的暱稱」；沒自訂時就是 Google 帳號名稱。正在輸入時不覆寫，避免游標跳掉。
 function renderNickname(force) {

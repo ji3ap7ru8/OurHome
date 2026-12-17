@@ -9,9 +9,6 @@ export const settingsPanelTemplate = `
                     <h1 id="settingsHeaderTitle" class="text-base font-black text-slate-800 dark:text-slate-100 tracking-wider">系統設定</h1>
                 </div>
                 <div class="flex items-center gap-2">
-                <button id="settingsGearBtn" data-action="open-settings" data-mode="all" title="系統設定" class="hidden w-9 h-9 rounded-full bg-slate-200/60 dark:bg-slate-800 hover:bg-slate-300/70 theme-text-primary flex items-center justify-center transition-all active:scale-90">
-                    <i class="fa-solid fa-gear text-base"></i>
-                </button>
                 <button data-action="close-settings" title="關閉設定" class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-90">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -127,52 +124,6 @@ export const settingsPanelTemplate = `
 
                         </div>
 
-                        <div data-only="system" class="space-y-4">
-                        <!-- 5. 排版大廳佈置 -->
-                        <button data-action="open-settings" data-mode="personal" class="w-full flex items-center justify-between text-left group py-0.5">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-table-cells-large text-slate-400 text-sm w-4 text-center"></i>
-                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">大廳設定</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-slate-300 dark:text-slate-600 group-hover:text-slate-500 transition-colors"></i>
-                        </button>
-
-                        <hr class="border-slate-100 dark:border-slate-700/60">
-
-                        <!-- 5-1. 所有應用設定（切換到「所有應用設定」頁） -->
-                        <button data-action="open-apps-options" class="w-full flex items-center justify-between text-left group py-0.5">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-border-all text-slate-400 text-sm w-4 text-center"></i>
-                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">所有應用設定</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-slate-300 dark:text-slate-600 group-hover:text-slate-500 transition-colors"></i>
-                        </button>
-
-                        <hr class="border-slate-100 dark:border-slate-700/60">
-
-                        <!-- 5-2. 生活圖卡設定（切換到「生活圖卡設定」頁） -->
-                        <button data-action="open-cards-options" class="w-full flex items-center justify-between text-left group py-0.5">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-images text-slate-400 text-sm w-4 text-center"></i>
-                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">生活圖卡設定</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-slate-300 dark:text-slate-600 group-hover:text-slate-500 transition-colors"></i>
-                        </button>
-
-                        <hr class="border-slate-100 dark:border-slate-700/60">
-
-                        <!-- 5-3. 菜單設定（切換到「菜單設定」頁） -->
-                        <button data-action="open-menu-options" class="w-full flex items-center justify-between text-left group py-0.5">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-bowl-food text-slate-400 text-sm w-4 text-center"></i>
-                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">菜單設定</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-slate-300 dark:text-slate-600 group-hover:text-slate-500 transition-colors"></i>
-                        </button>
-
-                        <hr class="border-slate-100 dark:border-slate-700/60">
-                        </div>
-
                         <!-- 6. 排序下方快捷功能 -->
                         <div class="space-y-2">
                             <div class="flex items-center justify-between">
@@ -198,52 +149,6 @@ export const settingsPanelTemplate = `
                     </div>
                 </div>
             </div>
-                </div>
-
-                <!-- 大廳設定（只在「大廳設定」模式顯示；內容由 components/lobby-settings.js 繪製） -->
-                <div id="cardLobbyShow" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all hidden">
-                    <button data-accordion-trigger="lobbyShow" aria-expanded="false" aria-controls="content_lobbyShow" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl theme-bg-light theme-text-primary flex items-center justify-center text-base font-bold shrink-0">
-                                <i class="fa-solid fa-eye"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">顯示管理</h3>
-                                <p id="lobbyShowSummary" class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">選擇大廳要顯示哪些服務</p>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 acc-arrow"></i>
-                    </button>
-                    <div id="content_lobbyShow" class="acc-body" data-accordion-body="lobbyShow">
-                        <div class="acc-inner">
-                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-2">
-                                <p class="text-[10px] text-slate-400 leading-relaxed">只列出已啟用的服務，順序同「所有應用」。預設全部關閉，開啟的服務才會出現在大廳。</p>
-                                <div id="lobbyShowList" class="space-y-1.5"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="cardLobbyOrder" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all hidden">
-                    <button data-accordion-trigger="lobbyOrder" aria-expanded="false" aria-controls="content_lobbyOrder" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl theme-bg-light theme-text-primary flex items-center justify-center text-base font-bold shrink-0">
-                                <i class="fa-solid fa-sort"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">大廳排序</h3>
-                                <p id="lobbyOrderSummary" class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">調整服務在大廳的先後順序</p>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 acc-arrow"></i>
-                    </button>
-                    <div id="content_lobbyOrder" class="acc-body" data-accordion-body="lobbyOrder">
-                        <div class="acc-inner">
-                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-2">
-                                <div id="lobbyOrderBox" class="space-y-2"></div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- 3. 圖卡三：資料管理 (預設收合) -->

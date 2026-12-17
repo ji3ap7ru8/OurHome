@@ -1,5 +1,5 @@
 // 大廳：歡迎頁 + 「已選擇要顯示」的服務簡略資訊。
-//   - 哪些服務、什麼順序、各自顯示什麼：由 ︙ 大廳設定（顯示管理 / 大廳排序 / 各列的「>」）決定，資料規則在 core/lobby-model.js
+//   - 哪些服務、什麼順序、各自顯示什麼：由伺服器預設值（Firestore default/default 的 lobby，連線後自動套入）決定，資料規則在 core/lobby-model.js
 //   - 每個服務只佔一個區塊、一行可水平滑動的小卡；點區塊標題會進入該服務。小卡只有「生活圖卡」可以點：直接打開那一張圖卡，其餘服務的小卡只顯示資訊
 //   - 目前有簡略資訊的服務：家庭公告、家庭日曆、換誰洗碗、生活圖卡、碼表、計時器、計算機（精簡版）等（其餘服務暫時不顯示）
 //   - 計時器：大廳可加時間（1/3/5/10/15/30 分，連點累加）、開始 / 暫停 / 清除，和計時器頁共用同一個計時器；倒數時小卡外框是倒數進度環（越來越短），最後 10 秒開始繞圈
@@ -80,7 +80,7 @@ const SECTIONS = {
     },
   },
   記帳: {
-    // 記帳本：跟記帳頁的「本月結餘」卡同樣式；依大廳設定顯示 本月結餘 / 收入 / 支出（全部 = 三個都顯示）。沒登入也能看（資料依「儲存位置」設定）
+    // 記帳本：跟記帳頁的「本月結餘」卡同樣式；依伺服器預設值（lobby.mode）顯示 本月結餘 / 收入 / 支出（全部 = 三個都顯示）。沒登入也能看（資料依「儲存位置」設定）
     load: () => ledgerApi.list(),
     build(raw, id) {
       const parts = ledgerParts(getMode(id));
@@ -174,7 +174,7 @@ const SECTIONS = {
     },
   },
   翻譯機: {
-    // 大廳的翻譯機：依「大廳設定 → 翻譯機」選的方式顯示。中翻英 / 英翻中 = 直接在大廳輸入、翻譯；即時翻譯 = 一鍵進入翻譯機並開啟即時翻譯
+    // 大廳的翻譯機：依伺服器預設值（lobby.mode）選的方式顯示。中翻英 / 英翻中 = 直接在大廳輸入、翻譯；即時翻譯 = 一鍵進入翻譯機並開啟即時翻譯
     load: async () => null,
     build(_raw, id) {
       const mode = getMode(id);
@@ -247,7 +247,7 @@ const SECTIONS = {
     login: true,
     load: () => cardsApi.list(),
     build(raw, id) {
-      if (!lobbyCards().length) return msg("還沒選擇要顯示的圖卡（大廳設定 → 大廳排序 → 生活圖卡 ›）");
+      if (!lobbyCards().length) return msg("目前沒有要顯示的圖卡");
       const items = cardItems(raw, lobbyCards());
       if (!items.length) return msg("選擇的圖卡已不存在，請重新選擇");
       return items.map((k) => {
@@ -381,7 +381,7 @@ function startTmLoop() {
 }
 
 /* ---------- 畫面 ---------- */
-let raw = {};      // 這次進大廳讀回來的原始資料（改大廳設定時直接用，不重讀）
+let raw = {};      // 這次進大廳讀回來的原始資料（伺服器預設值改了大廳設定時直接用，不重讀）
 let seq = 0;       // 每次重畫 +1：舊的非同步結果不會蓋掉新畫面
 let wired = false;
 
@@ -441,7 +441,7 @@ export function renderLobby(el /* , services */) {
       </div>
       <div id="lobbyFeed" class="space-y-4"></div>
     </div>`;
-  if (!wired) { // 大廳設定、啟用/停用應用改變時，用已讀回來的資料重畫（不重新連線）
+  if (!wired) { // 大廳設定（伺服器預設值套入）、啟用/停用應用改變時，用已讀回來的資料重畫（不重新連線）
     wired = true;
     const again = () => { if (state.route === "大廳") draw(false); };
     on("lobby:change", again);

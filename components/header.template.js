@@ -1,4 +1,4 @@
-// 大廳頂部列（帳號徽章 + 提醒/個人化按鈕）模板
+// 大廳頂部列（帳號徽章 + 系統設定按鈕）模板
 export const headerTemplate = `
             <div class="relative z-10 px-5 pt-5 pb-2 flex justify-between items-center">
                 <!-- User Profile Badge (已登入顯示網頁狀態；未登入彈出登入頁) -->
@@ -91,31 +91,23 @@ export const headerTemplate = `
                         <i class="fa-solid fa-rotate-left"></i><span>恢復預設</span>
                     </button>
 
-                    <button id="notificationBtn" data-action="open-sheet" data-sheet="notification" class="relative w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center">
-                        <i id="bellIcon" class="fa-regular fa-bell text-base theme-text-primary"></i>
-                        <span id="unreadBadge" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-red-500"></span>
-                    </button>
 
-                    <!-- 菜單頁專用：︙ 菜單設定（格式大小、排序方式、新增菜單；其他頁隱藏） -->
-                    <button id="headerMenuBtn" data-action="open-menu-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="菜單設定" aria-label="菜單設定">
+                    <!-- 菜單頁專用：︙ 菜單管理（新增、編輯、刪除菜單；其他頁隱藏） -->
+                    <button id="headerMenuBtn" data-action="open-menu-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="菜單管理" aria-label="菜單管理">
                         <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
                     </button>
 
                     <!-- 家庭公告頁專用：管理（固定橘色；登入後才顯示） -->
                     <button id="headerManageBtn" data-action="notes-manage" class="hidden h-10 px-4 rounded-full items-center gap-1.5 font-black text-sm text-white shadow-md hover:scale-105 active:scale-95 transition-all" style="background:#d97706"><i class="fa-solid fa-gear"></i> 管理</button>
 
-                    <!-- 應用程式頁專用：︙ 所有應用設定（顏色跟著主色調；其他頁隱藏） -->
-                    <button id="headerMoreBtn" data-action="open-apps-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="所有應用設定" aria-label="所有應用設定">
-                        <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
-                    </button>
 
                     <!-- 家庭日曆頁專用：︙ 日曆設定（顏色跟著主色調；其他頁隱藏） -->
                     <button id="headerIdBtn" data-action="open-calendar-id" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="日曆設定">
                         <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
                     </button>
 
-                    <!-- 生活圖卡頁專用：︙ 生活圖卡設定（格式大小、排序方式；顏色跟著主色調；其他頁隱藏） -->
-                    <button id="headerCardsBtn" data-action="open-cards-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="生活圖卡設定" aria-label="生活圖卡設定">
+                    <!-- 生活圖卡頁專用：︙ 生活圖卡管理（新增、編輯、刪除圖卡；顏色跟著主色調；其他頁隱藏） -->
+                    <button id="headerCardsBtn" data-action="open-cards-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="生活圖卡管理" aria-label="生活圖卡管理">
                         <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
                     </button>
 
@@ -124,9 +116,9 @@ export const headerTemplate = `
                         <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
                     </button>
 
-                    <!-- 個人化按鈕 -->
-                    <button id="headerPaletteBtn" data-action="open-settings" data-mode="personal" class="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="大廳設定" aria-label="大廳設定">
-                        <i class="fa-solid fa-palette text-base theme-text-primary"></i>
+                    <!-- 系統設定按鈕 -->
+                    <button id="headerPaletteBtn" data-action="open-settings" data-mode="all" class="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="系統設定" aria-label="系統設定">
+                        <i class="fa-solid fa-gear text-base theme-text-primary"></i>
                     </button>
                 </div>
             </div>

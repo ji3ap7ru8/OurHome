@@ -29,21 +29,20 @@ core/                       核心：狀態、雲端、資料模型
   firebase.js / fbconfig.js Firebase SDK 動態載入、連線；firebaseConfig 解析
   repo.js                   通用資料倉庫：記憶體 / Google 雲端 / Firestore 同一套介面
   cloud.js                  雲端總管：登入後自動載入設定、連線、儲存位置切換、API 資料更新、資料包匯出入
-  reminders.js / reminder-reads.js  最新提醒與已讀紀錄
-  apps-model.js             所有應用：排序、自訂編號、擴充插件
-  cards-model.js            生活圖卡設定：格式大小、排序
-  lobby-model.js            大廳設定：顯示管理、排序、各服務的顯示方式
+  apps-model.js             所有應用：排序、自訂編號、擴充插件（值由伺服器預設值套入）
+  cards-model.js            生活圖卡：格式大小、排序（值由伺服器預設值套入）
+  lobby-model.js            大廳：顯示的服務、排序、各服務的顯示方式（值由伺服器預設值套入）
   lobby-feed.js             大廳各服務「簡略資訊」的挑選與整理（純邏輯，可用 Node 測試）
   gcal.js                   Google Calendar API
   calendar-ids.js / line-bot-ids.js / line-send.js / bowl-emails.js   日曆 ID、LINE Bot、洗碗可進入名單
-  nickname.js / avatar.js / autologin.js / admin.js / storage-note.js / app-icon.js / chips.js /
+  nickname.js / avatar.js / autologin.js / storage-note.js / app-icon.js / chips.js /
   alarm.js / wakelock.js / accordion.js / loading.js / toast.js / viewport.js   其他小工具
 components/                 UI 元件（*.template.js 是 HTML 模板）
-  header / dock / bottom-sheet     頂部列、底欄快捷列、最新提醒與登入視窗
-  lobby.js / lobby-settings.js     大廳畫面、大廳設定（顯示管理 / 大廳排序）
-  apps.js / apps-options.js        所有應用頁、所有應用設定
+  header / dock / bottom-sheet     頂部列、底欄快捷列、登入視窗
+  lobby.js                         大廳畫面
+  apps.js                          所有應用頁
   settings-panel.js / cloud-settings.js   系統設定視窗、雲端狀態與按鈕
-  cards-options / bowl-options / calendar-ids / line-bot-ids / admin-reminder   各 ︙ 設定與管理視窗
+  cards-options / menu-options / bowl-options / calendar-ids / line-bot-ids   各 ︙ 設定與管理視窗（生活圖卡、菜單只剩新增 / 編輯 / 刪除）
 services/                   服務模組（每個服務一個資料夾，介面見 services/README.md）
   notes/      家庭公告        cards/    生活圖卡      calendar/  家庭日曆
   memo/       我的筆記        bowl/     換誰洗碗      ledger/    記帳本
@@ -63,7 +62,7 @@ services/                   服務模組（每個服務一個資料夾，介面�
 | 儲存 | 放什麼 | 是否要登入 Google |
 |---|---|---|
 | **Google 雲端硬碟**（appDataFolder，隱藏、僅本 App 可讀） | 系統設定、兩組 firebaseConfig、預設參數；我的筆記 / 記帳本（儲存位置選 Google 雲端時） | 要 |
-| **Firebase 伺服器**（家庭共用 Firestore） | 家庭公告、生活圖卡、家庭日曆、換誰洗碗、最新提醒與已讀；我的筆記 / 記帳本（儲存位置選伺服器時，依使用者分區） | 要 |
+| **Firebase 伺服器**（家庭共用 Firestore） | 家庭公告、生活圖卡、家庭日曆、換誰洗碗；我的筆記 / 記帳本（儲存位置選伺服器時，依使用者分區） | 要 |
 | **Firebase 私人端**（個人 Firestore，匿名連線） | 我的筆記 / 記帳本（儲存位置選私人端時） | 不用（未登入時 firebaseConfig 只存在畫面） |
 | **記憶體** | 訪客、或儲存位置選「不保存」時的資料 | — |
 
@@ -90,8 +89,7 @@ services/                   服務模組（每個服務一個資料夾，介面�
 | `menus` | 菜單（名稱 + 圖示連結 + 菜單圖片連結；規則需比照 `cards` 允許家人讀寫） |
 | `calendar` | 家庭日曆的 App 內行程（沒有新增 Google 日曆時使用） |
 | `bowl_members`、`bowl_days`、`bowl_settings` | 換誰洗碗 |
-| `reminders`、`reminder_reads/<信箱>` | 最新提醒、每人各一份已讀紀錄 |
-| `default/default` | 預設參數來源（〔API 資料更新〕讀取） |
+| `default/default` | 預設參數來源；其中 `lobby`、`apps`、`cards`、`menu` 連上伺服器後**自動套入**（見 2.6） |
 | `user_data/<使用者信箱小寫>/memos`、`.../ledger` | 我的筆記 / 記帳本選「Firebase 伺服器」時的資料，**依使用者信箱分區**，不會和其他人混在一起，介面也不顯示是誰建立的 |
 
 - 一定要先登入 Google（firebaseConfig 存在使用者自己的雲端硬碟，沒登入拿不到）。
@@ -130,6 +128,25 @@ services/                   服務模組（每個服務一個資料夾，介面�
 - 登出：解除全部連線並清空記憶體（私人資料不留在共用手機上）。
 - 真正的封鎖靠 Firestore 規則（沒登入讀不到），不是只靠畫面。
 
+### 2.6 伺服器預設值（大廳 / 所有應用 / 生活圖卡 / 菜單）
+
+這四項不再讓使用者自己設定（已移除大廳設定、所有應用設定、生活圖卡的格式大小與排序、菜單的格式大小與排序），改由伺服器 Firestore 的 `default/default` 文件決定。登入並連上伺服器後（含〔立即同步〕）自動讀取並套入（`core/cloud.js` 的 `applyServerDefaults`）。
+
+- 欄位都是選填；沒填的欄位維持目前的值（雲端硬碟上次存的值，或程式預設）。讀不到文件（不存在、沒權限、逾時）就略過，不影響連線狀態。
+- 訪客沒有連伺服器，一律是程式預設值（大廳全部關閉、所有應用 / 圖卡 / 菜單用預設格式與排序）。
+- 套入的值不會觸發存檔，但之後的存檔會把它一起寫進使用者的 `ourhome-settings.json`，當作伺服器暫時連不上時的備援。
+
+```
+lobby : { shown: [服務 id], order: [服務 id], mode: { 服務 id: 顯示方式 }, cards: [圖卡 id], menus: [菜單 id], quick: [插件 id] }
+apps  : { view: { mode: "card|list", size: "l|m|s", cols: 2|3|4 }, sort: "default|name|custom", order: [應用 id], disabled: [應用 id], plugins: [{ id, url, name, iconUrl, inApp }] }
+cards : { view: { mode, size, cols: 2|3 }, sort: "default|name|custom", order: [圖卡 id] }
+menu  : { view: { mode, size, cols: 2|3 }, sort: "default|name|custom", order: [菜單 id] }
+```
+
+- `apps.disabled` 是最終的停用清單：沒列出的應用就是開啟（換誰洗碗、LINE推播原本預設關閉，要開就不要列在裡面）。
+- 頂層的 `plugins`（舊格式）仍可用，等同 `apps.plugins`。
+- 服務 id 就是 `core/config.js` 的 `availableFeatures.id`（例如「家庭公告」、「個人記事本」、「記帳」）；擴充插件在大廳的區塊 id 是 `快捷服務`。
+
 ---
 
 ## 3. 系統設定
@@ -138,14 +155,13 @@ services/                   服務模組（每個服務一個資料夾，介面�
 
 - **網頁狀態**：Google 雲端、Firebase 伺服器、Firebase 私人端三個連線徽章與〔立即同步〕；**自動登入（不登出）** 開關（值存雲端硬碟）。
 - **個人化**：暱稱、外觀主題（淺色 / 深色 / 跟隨系統）、外觀主色調、字體大小（80%～150%）。
-- **大廳設定 / 所有應用設定 / 生活圖卡設定**：排序下方快捷功能（底欄快捷列）、顯示管理、大廳排序（見第 4 節）；所有應用與生活圖卡各有自己的 ︙ 設定（格式大小、排序方式、擴充插件）。
+- 大廳、所有應用、生活圖卡、菜單的設定值不在這裡設定，由伺服器預設值自動套入（見 2.6）。
 - **儲存位置**：見 2.4。
 - **資料管理**：貼上 Google 雲端硬碟 / Firebase（伺服器、私人端）的 firebaseConfig，LINE Bot（中繼站 URL、Bot Token、接收對象的名稱與 User ID，數量不限）。
 - **備份還原**：
   - 〔API 資料更新〕：讀伺服器 Firestore 的 `default/default`，強制複寫雲端硬碟的 `ourhome-default.json`，並把目前生效的預設參數設成預設值，然後重新同步連線。未登入時只會重新連線私人端。
   - 〔還原預設參數〕：不連 Firestore，直接用雲端硬碟 default 的值覆蓋自己改過的項目，不寫 default。
   - 匯出 / 匯入 Google 雲端硬碟設定檔、完整資料包。
-- **管理員**（登入並輸入管理員密碼解鎖）：最新提醒的發布 / 編輯 / 刪除，存在伺服器 `reminders`。
 
 **新使用者流程**：登入 → 在資料管理貼上伺服器 firebaseConfig → 儲存並同步 → 按〔API 資料更新〕載入預設參數。
 
@@ -153,11 +169,11 @@ services/                   服務模組（每個服務一個資料夾，介面�
 
 ## 4. 大廳
 
-- 頂部：帳號、最新提醒鈴鐺、個人化；標題「我們の家」與〔所有應用〕。
-- 大廳只顯示在 **大廳設定 → 顯示管理** 打開的服務（預設全部關閉），順序由 **大廳排序** 決定（預設同所有應用）。
+- 頂部：帳號、系統設定按鈕；標題「我們の家」與〔所有應用〕。
+- 大廳只顯示伺服器預設值 `lobby.shown` 列出的服務（沒設定就全部關閉），順序由 `lobby.order` 決定（預設同所有應用）。
 - 每個服務一個**玻璃化區塊**（半透明、背景模糊、斜向光澤、按下微放大），內含一排可左右滑動的簡略資訊小卡；背景的彩色圓塊固定不動，介面在上面上下滑動。
 - **點擊**：除了生活圖卡，點區塊任何地方都會進入該服務頁；生活圖卡點小卡直接打開那張圖卡，點標題列進生活圖卡頁。
-- 各服務在大廳的顯示方式，由大廳排序每列右邊的「>」設定（`core/lobby-model.js` 的 `LOBBY_MODES`）：
+- 各服務在大廳的顯示方式，由伺服器預設值的 `lobby.mode` 決定（可選值見 `core/lobby-model.js` 的 `LOBBY_MODES`）：
 
 | 服務 | 可選顯示方式 |
 |---|---|
@@ -167,8 +183,8 @@ services/                   服務模組（每個服務一個資料夾，介面�
 | 我的筆記 | 全部（預設）／目前有的每個分類／釘選；只顯示標題與分類 |
 | 換誰洗碗 | 今日 |
 
-- 設定存在 `settings.lobby`（`shown`、`order`、`mode`、`cards`），隨系統設定存雲端硬碟；未登入只在記憶體。
-- 挑資料的規則在 `core/lobby-feed.js`，畫面在 `components/lobby.js`，設定視窗在 `components/lobby-settings.js`。
+- 值來自伺服器預設值（見 2.6）；使用者不能自己改。
+- 挑資料的規則在 `core/lobby-feed.js`，畫面在 `components/lobby.js`。
 
 ---
 
@@ -187,12 +203,8 @@ services/                   服務模組（每個服務一個資料夾，介面�
 
 - 檔案：`services/cards/`、`core/cards-model.js`、`components/cards-options.js`；資料：伺服器 `cards`；**需登入**。
 - 圖卡類型：會員條碼、電子發票載具、電子條碼、電話號碼、電子郵件、車牌號碼、其他；一張圖卡最多 10 筆內容。英數字會畫成 Code 39 條碼（`code39.js`），其他以大字文字顯示；可設定圖示網址。
-- **生活圖卡設定**（頁面右上 ︙）：
-  - 格式大小：瀏覽方式（圖卡 / 清單）、瀏覽大小（大 / 中 / 小）、每行數量（2 / 3，清單不適用）。
-  - 排序方式：預設（建立先後）／名稱（筆畫）／自訂排序（編號下拉或 ▲▼）。
-  - 使用者與登出。
-- 設定存在 `settings.cards`，隨系統設定存雲端硬碟。
-- 大廳：多選要顯示哪幾張圖卡，點小卡直接打開該圖卡。
+- **生活圖卡管理**（頁面右上 ︙）：新增、編輯、刪除圖卡，以及使用者與登出。格式大小（圖卡 / 清單、大小、每行數量）與排序方式（預設 / 名稱 / 自訂編號）不再由使用者設定，改由伺服器預設值的 `cards` 決定（見 2.6）。
+- 大廳：顯示哪幾張圖卡由伺服器預設值的 `lobby.cards` 決定，點小卡直接打開該圖卡。
 
 ---
 
@@ -244,13 +256,10 @@ services/                   服務模組（每個服務一個資料夾，介面�
 
 ## 10. 其餘服務與補充
 
-### 10.1 所有應用（`components/apps.js`、`apps-options.js`、`core/apps-model.js`）
-- 頁面右上 ︙「所有應用設定」：
-  - 格式大小：圖卡 / 清單、大小、每行數量。
-  - 排序方式：預設（系統順序，插件接後面）／名稱（筆畫）／自訂排序（編號下拉或 ▲▼，可還原預設）。
-  - 擴充插件：填標題（必填、最多 20 字）與網址（沒寫 `https://` 自動補），只接受 http / https，不接受含帳號密碼的網址；同網址不重複；以新分頁開啟（多數網站禁止被嵌入），卡片 / 清單會標示「外部」；刪除需 3 秒內連按兩次。
-  - 最底下是 Google 帳號區（登入 / 登出與雲端同步狀態）。
-- 全部設定存在 `settings.apps`（含插件），隨系統設定存雲端硬碟；未登入只在記憶體，登出恢復預設。
+### 10.1 所有應用（`components/apps.js`、`core/apps-model.js`）
+- 格式（圖卡 / 清單、大小、每行數量）、排序方式、停用的應用、擴充插件都由伺服器預設值的 `apps` 決定（見 2.6），頁面上沒有設定入口。
+- 擴充插件：標題（最多 20 字）與網址只接受 http / https，不接受含帳號密碼的網址；可選「懸浮視窗」或「新分頁」，卡片 / 清單會標示「外部」。
+- 菜單也一樣：格式與排序由 `menu` 決定，頁面右上 ︙ 只剩新增 / 編輯 / 刪除菜單。
 
 ### 10.2 記帳本（`services/ledger/`）
 - 儲存位置與我的筆記相同，系統設定的「儲存位置」可選 不保存 / Google 雲端 / 伺服器 / 私人端；訪客可用（僅暫存）。
@@ -258,41 +267,30 @@ services/                   服務模組（每個服務一個資料夾，介面�
 
 ### 10.3 生活工具（皆訪客可用、不存任何資料）
 - **擴充插件**：每個插件可選「懸浮視窗（無痕）」或「新分頁」。懸浮視窗是站內可拖曳／縮放的 iframe（`core/browser-window.js`），對方網站若禁止被嵌入（Google、LINE、Facebook 等）會空白，需改用新分頁。
-- **大廳「擴充插件」**（內部代號仍是 `快捷服務`，維持舊的雲端設定相容）：擴充插件（外部選單）不再各自出現在大廳設定，統一由「擴充插件」一項管理：顯示管理開關它、大廳排序 › 勾選要包含哪些外部選單（預設全部）；大廳是一張可左右滑動的圖卡，點選單依插件設定開懸浮視窗或新分頁。舊設定裡開啟的插件會自動搬到擴充插件。
-- **大廳「計算機」（精簡版）**：5 欄 × 4 列小鍵盤（數字、四則、%、括號、C、刪除），和計算機頁共用運算引擎；在「大廳設定 → 顯示管理」開啟。
+- **大廳「擴充插件」**（內部代號仍是 `快捷服務`，維持舊的雲端設定相容）：擴充插件（外部選單）不再各自出現在大廳，統一由「擴充插件」一項管理：`lobby.shown` 列入 `快捷服務` 才會顯示、`lobby.quick` 指定要包含哪些外部選單（預設全部）；大廳是一張可左右滑動的圖卡，點選單依插件設定開懸浮視窗或新分頁。舊設定裡開啟的插件會自動搬到擴充插件。
+- **大廳「計算機」（精簡版）**：5 欄 × 4 列小鍵盤（數字、四則、%、括號、C、刪除），和計算機頁共用運算引擎；要在伺服器預設值的 `lobby.shown` 列入「計算機」才會顯示。
 - **計算機**：三星式排版、帶外框的圓形按鍵；`( )` 智慧括號、`紀錄`（當次瀏覽）、`科學`（sin/cos/tan/log/ln/√/x²/xʸ/x!/π/e，DEG/RAD 切換）、`折扣`（先輸入原價再按「8折」等）、`分數`（答案能換成分數就顯示分數）；`100 + 10%` 依手機慣用算法得 110。
 - **翻譯機**：繁體中文來源有 10 句內建常用句（英 / 日 / 韓 / 越 / 泰，免網路）；一般翻譯走 Google 翻譯，失敗時提供「用 Google 翻譯開啟」；語音輸入 / 朗讀依瀏覽器支援顯示。
 - **計時器、碼表**：切到其他頁仍繼續，底欄上方會出現小膠囊可一鍵回去；時間到全螢幕響鈴 + 震動；計時中保持螢幕亮著；「取消 / 歸零」需 3 秒內連按兩次。網頁無法保證鎖屏後準時響鈴。
 
-### 10.4 最新提醒與管理員
-- 鈴鐺內顯示所有登入者可見的提醒（伺服器 `reminders`）；已讀存在 `reminder_reads/<信箱>`，每人一份、多台裝置同步，在提醒內只能標示已讀。
-- 管理員（設定 → 管理員，需 Google 登入 + 管理員密碼）可發布 / 編輯 / 刪除提醒。
-- 規則範例：
-  ```
-  match /reminder_reads/{email} {
-    allow read, write: if isFamily() && request.auth.token.email.lower() == email;
-  }
-  ```
-  `lineBotToken` 是機密，建議限制只有管理員能讀 `default` 集合。
-
-### 10.5 LINE Bot
+### 10.4 LINE Bot
 - 設定：系統設定 → 資料管理 → LINE Bot：中繼站 URL、Bot Token、接收對象（名稱 + User ID，數量不限）；屬於預設參數，可由〔API 資料更新〕同步。
 - 目前家庭公告可發送便利貼到 LINE；換誰洗碗尚未接 LINE 發送。
 
-### 10.6 Google 授權與安全注意
+### 10.5 Google 授權與安全注意
 - 授權範圍：`drive.appdata`、`calendar.events` 與基本資料。App 保持私有：OAuth 同意畫面維持「測試」，只加入家人的 Gmail 為測試使用者。
 - Google access token 約 1 小時過期，Firebase 連線不受影響；設定超過 1 小時才修改時，背景存檔可能被瀏覽器擋彈窗，此時設定頁會提示，下一次點擊畫面即自動補存（關閉分頁前也會提醒）。
 - `firebaseConfig` 的 apiKey 不是機密，真正的保護是 Firestore 規則。設定檔在每位使用者自己的雲端硬碟，**每位家人要各貼一次** firebaseConfig。
 - 「完整匯出」資料包含私人筆記與帳目，請只留給自己備份，不要轉傳。
 
-### 10.7 已知限制
+### 10.6 已知限制
 - 洗碗的「可進入」名單只是畫面層篩選；日曆、洗碗在別台裝置的變動，需重新進入該服務才會更新（公告、圖卡是即時的）。
 - 訪客在暫存狀態下登入，暫存內容不會帶進雲端（登入即切換到雲端資料）。
 - 伺服器 Firestore 規則未允許 `user_data` 時，筆記 / 記帳本選「Firebase 伺服器」會顯示沒有權限。
 - 開發環境無法連到真正的 Google / Firebase，驗證用假 Drive + 假 Firestore；第一次實機登入請逐項確認。
 
-### 10.8 新增服務的方式
+### 10.7 新增服務的方式
 1. 寫 `services/<name>/index.js`，匯出 `{ id, access, requiresLogin?, storage?, mount, unmount }`（介面見 `services/README.md`）。
 2. 在 `core/app.js` 以 `registerService()` 註冊，並在 `core/config.js` 把該功能的 `action` 設為 `"service"`。
 3. 資料存取一律走 `core/repo.js` 的 `createRepo()`（記憶體 / Google 雲端 / Firestore 同一套介面）。
-4. 要出現在大廳：在 `components/lobby.js` 的 `SECTIONS` 加一個區塊、`core/lobby-model.js` 的 `LOBBY_MODES` 加顯示方式。
+4. 要出現在大廳：在 `components/lobby.js` 的 `SECTIONS` 加一個區塊、`core/lobby-model.js` 的 `LOBBY_MODES` 加顯示方式，再把服務 id 加進伺服器預設值 `lobby.shown`。

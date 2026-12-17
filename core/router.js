@@ -37,7 +37,7 @@ export function initRouter() {
 }
 
 export function navigate(id = "大廳") {
-  if (!isEnabled(id)) { showToast("這個應用已停用，可到「所有應用設定 → 管理應用」重新啟用"); id = "大廳"; }
+  if (!isEnabled(id)) { showToast("這個應用目前未開放"); id = "大廳"; }
   const outlet = document.getElementById("viewOutlet");
   if (active) active.unmount?.();
   active = null;

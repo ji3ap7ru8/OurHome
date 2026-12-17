@@ -1,4 +1,4 @@
-// 頂部列：帳號徽章、提醒鈴鐺、個人化按鈕（「應用程式」頁改為 ︙ 所有應用設定）
+// 頂部列：帳號徽章、系統設定按鈕（各服務頁再依頁面換成標題或 ︙ 按鈕）
 import { headerTemplate } from "./header.template.js";
 import { on, emit, state } from "../core/store.js";
 import { fillAvatar } from "../core/avatar.js";
@@ -18,12 +18,12 @@ export function mountHeader(mountEl) {
   renderRoute(state.route);
 }
 
-// 「應用程式」頁：不顯示訪客/使用者，個人化（調色盤）按鈕換成 ︙ 所有應用設定
+// 「應用程式」頁：不顯示訪客/使用者與系統設定按鈕，左側改放「所有應用」標題
 function renderRoute(id) {
   const apps = id === "應用程式";
   const notes = id === "家庭公告";
-  const cards = id === "生活圖卡"; // 生活圖卡頁：不顯示大頭貼 / 名稱 / 信箱，個人化（調色盤）換成 ︙ 生活圖卡設定
-  const cal = id === "家庭日曆"; // 家庭日曆頁：不顯示大頭貼 / 名稱 / 信箱，個人化（調色盤）換成 ︙ ID設定
+  const cards = id === "生活圖卡"; // 生活圖卡頁：不顯示大頭貼 / 名稱 / 信箱，右側換成 ︙ 生活圖卡管理
+  const cal = id === "家庭日曆"; // 家庭日曆頁：不顯示大頭貼 / 名稱 / 信箱，右側換成 ︙ ID設定
   const bowl = id === "換誰洗碗";
   const memo = id === "個人記事本"; // 我的筆記頁：不顯示大頭貼 / 名稱 / 信箱，左側改放「我的筆記」標題，右側多一個儲存位置下拉選單 // 換誰洗碗頁：不顯示大頭貼 / 名稱 / 信箱，個人化（調色盤）換成 ︙ 換誰洗碗設定
   const menu = id === "菜單";
@@ -35,7 +35,7 @@ function renderRoute(id) {
   const ledger = id === "記帳"; // 記帳本頁：不顯示大頭貼 / 名稱 / 信箱與調色盤，左側改放「記帳本」標題
   document.getElementById("headerUser")?.classList.toggle("hidden", apps || notes || cal || cards || bowl || memo || ledger || menu || tr || sw || tm || calc || line);
   document.getElementById("headerPaletteBtn")?.classList.toggle("hidden", apps || notes || cal || cards || bowl || memo || ledger || menu || tr || sw || tm || calc || line);
-  const mn = id === "菜單"; // 菜單頁：左側改放「菜單」標題，右側多一個 ︙ 菜單設定
+  const mn = id === "菜單"; // 菜單頁：左側改放「菜單」標題，右側多一個 ︙ 菜單管理
   const ls = document.getElementById("headerLiveSwitch");
   ls?.classList.toggle("hidden", !tr);
   ls?.classList.toggle("flex", tr);
@@ -103,9 +103,6 @@ function renderRoute(id) {
   const title = document.getElementById("headerTitle");
   title?.classList.toggle("hidden", !apps);
   title?.classList.toggle("flex", apps);
-  const more = document.getElementById("headerMoreBtn");
-  more?.classList.toggle("hidden", !apps);
-  more?.classList.toggle("flex", apps);
 }
 
 function renderAccount({ isLoggedIn, account }) {

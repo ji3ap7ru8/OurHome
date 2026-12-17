@@ -1,7 +1,7 @@
 // 雲端總管：Google 雲端硬碟存系統設定與伺服器 firebaseConfig；伺服器 Firebase 存家庭共用資料。
 // 我的筆記 / 記帳本 / 值班表的儲存位置：不保存（預設）/ Google 雲端 / Firebase 伺服器。
 import { state, on, emit } from "./store.js";
-import { availableFeatures, DEFAULT_SHORTCUTS } from "./config.js";
+import { availableFeatures, DEFAULT_SHORTCUTS, DEFAULT_OFF_APPS } from "./config.js";
 import { isGoogleConfigured, getAccessToken, clearToken, forgetAccount, hasValidToken } from "./google.js";
 import { readConfig, writeConfig } from "./drive.js";
 import { createDriveBackend, ensureDataFile, resetDriveData } from "./drive-store.js";
@@ -17,7 +17,6 @@ import { snapshotCalendarIds, applyCalendarIds, resetCalendarIds } from "./calen
 import { snapshotLineBotIds, snapshotLineBotToken, snapshotLineRelayUrl, applyLineBotIds, resetLineBotIds } from "./line-bot-ids.js";
 import { bindBowlEmails, cleanBowlEmails } from "./bowl-emails.js";
 import { showToast } from "./toast.js";
-import { bindReads, unbindReads } from "./reminder-reads.js";
 import { snapshotAutoLogin, applyAutoLogin, resetAutoLogin } from "./autologin.js";
 
 const BLANK = () => ({ version: 1, firebaseServer: null, defaults: null, settings: null });
@@ -89,7 +88,7 @@ function applySettings(s) {
   try {
     applySavedTheme(s.theme);
     if (typeof s.nickname === "string") { state.nickname = s.nickname.trim().slice(0, 20); emit("nickname:change", state.nickname); }
-    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫已移除
+    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒已移除
     const ok = Array.isArray(s.shortcuts) && s.shortcuts.length === 5 &&
       s.shortcuts.every((id) => availableFeatures.some((f) => f.id === id));
     if (ok) { // 舊資料若沒有「大廳」，補在中間（第 3 格），符合「至少一個大廳」規則
@@ -105,16 +104,11 @@ function applySettings(s) {
     }
     applyLineBotIds(s.lineBotIds, s.lineBotToken, s.lineRelayUrl); // LINE Bot：Token 與接收對象（舊設定檔沒有這欄時不動）
     applyCalendarIds(s.calendarIds); // 家庭日曆 ID設定（舊設定檔沒有這欄時不動）
-    if (s.readReminders && typeof s.readReminders === "object") { // 舊版把已讀存在雲端硬碟：只當「待搬家」資料讀進畫面，連上伺服器後會補寫過去，之後不再寫回雲端硬碟
-      const m = { ...state.readReminders };
-      for (const [k, v] of Object.entries(s.readReminders)) if (typeof v === "number" && !(k in m)) m[k] = v;
-      state.readReminders = m;
-    }
     applyAutoLogin(s.autoLogin); // 自動登入開關（舊設定檔沒有這欄 = 關閉）
-    applyMenu(s.menu); // 菜單設定：格式大小、排序方式、自訂編號（舊設定檔沒有 menu 時不動）
-    applyCards(s.cards); // 生活圖卡設定：格式大小、排序方式、自訂編號（舊設定檔沒有 cards 時不動）
-    applyApps(s.apps); // 所有應用頁：排序方式、自訂編號、擴充插件（舊設定檔沒有 apps 時不動）
-    applyLobby(s.lobby); // 大廳設定：顯示/隱藏、大廳順序（舊設定檔沒有 lobby 時不動；要在 applyApps 之後，才認得插件 id）
+    applyMenu(s.menu); // 菜單：格式大小、排序方式、自訂編號（之後會被伺服器預設值覆蓋；舊設定檔沒有 menu 時不動）
+    applyCards(s.cards); // 生活圖卡：格式大小、排序方式、自訂編號（之後會被伺服器預設值覆蓋；舊設定檔沒有 cards 時不動）
+    applyApps(s.apps); // 所有應用頁：排序方式、自訂編號、擴充插件（之後會被伺服器預設值覆蓋；舊設定檔沒有 apps 時不動）
+    applyLobby(s.lobby); // 大廳：顯示/隱藏、大廳順序（之後會被伺服器預設值覆蓋；舊設定檔沒有 lobby 時不動；要在 applyApps 之後，才認得插件 id）
   } finally { applying = false; }
 }
 
@@ -122,6 +116,36 @@ function applySettings(s) {
 export const isFirebaseConfigured = () => !!cfg.firebaseServer;
 
 const configForUi = () => ({ server: cfg.firebaseServer });
+
+/* ---------- 伺服器預設值：自動套入 ---------- */
+// 大廳 / 所有應用 / 生活圖卡 / 菜單的設定值不再由使用者設定，改由伺服器 Firestore 的 default/default 文件決定，
+// 連上伺服器（登入、立即同步）後自動套入。文件欄位（都是選填，沒填的欄位維持目前的值）：
+//   lobby ：{ shown, order, mode, cards, menus, quick }
+//   apps  ：{ view, sort, order, disabled, plugins }（頂層的 plugins 也可以，等同 apps.plugins）
+//   cards ：{ view, sort, order }
+//   menu  ：{ view, sort, order }
+// 讀不到（沒有文件、沒有權限、逾時）就略過：沿用雲端硬碟裡上次的值，不影響連線狀態。
+const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+async function applyServerDefaults(conn) {
+  let d = null;
+  try {
+    const snap = await timeout(conn.sdk.getDoc(conn.sdk.doc(conn.db, "default", "default")), 8000);
+    d = snap.exists() ? snap.data() : null;
+  } catch { return; }
+  if (!isPlainObj(d)) return;
+  applying = true; // 套入伺服器的值不算使用者改設定，不觸發存檔
+  try {
+    if (isPlainObj(d.menu)) applyMenu({ ...snapshotMenu(), ...d.menu });
+    if (isPlainObj(d.cards)) applyCards({ ...snapshotCards(), ...d.cards });
+    if (isPlainObj(d.apps) || Array.isArray(d.plugins)) {
+      const a = isPlainObj(d.apps) ? d.apps : {};
+      const cur = snapshotApps();
+      // defaultsApplied：伺服器的 disabled 清單就是最終結果，不要再把「預設關閉」的應用補關一次
+      applyApps({ ...cur, ...a, plugins: a.plugins ?? d.plugins ?? cur.plugins, defaultsApplied: a.defaultsApplied ?? [...DEFAULT_OFF_APPS] });
+    }
+    if (isPlainObj(d.lobby)) applyLobby({ ...snapshotLobby(), ...d.lobby }); // 要在 applyApps 之後，才認得插件 id
+  } finally { applying = false; }
+}
 
 /* ---------- Firebase 連線 ---------- */
 const reposOf = (scope) => allRepos().filter((r) => (r.choosable ? state.storage[r.name] === scope : r.scope === scope));
@@ -175,7 +199,6 @@ async function reloadDriveRepos() {
 // 設定頁按〔儲存並同步〕：套用使用者選的儲存位置。回傳要顯示的訊息陣列
 async function teardownScope(scope) {
   reposOf(scope).forEach((r) => r.unbind());
-  if (scope === "server") unbindReads();
   const c = conns[scope];
   conns[scope] = null;
   await disconnect(c);
@@ -190,7 +213,7 @@ async function connectScope(scope, accessToken, my = session) {
     const conn = await connect(scope, raw, accessToken);
     if (my !== session) { disconnect(conn); return; }
     conns[scope] = conn;
-    if (scope === "server") bindReads(conn, state.account?.email); // 最新提醒已讀：存伺服器，每位使用者各一份
+    if (scope === "server") { await applyServerDefaults(conn); if (my !== session) return; } // 大廳 / 所有應用 / 生活圖卡 / 菜單的設定值：由伺服器預設值自動套入
     const repos = reposOf(scope);
     const results = await Promise.allSettled(repos.map((r) => (r.choosable ? r.bind(conn, { owner: ownerFor(scope) }) : r.bind(conn))));
     if (my !== session) return;
@@ -256,16 +279,15 @@ export async function afterLogout(onStep = () => {}) {
   driveLoaded = false; fileId = null; cfg = BLANK(); dirty = false;
   resetLineBotIds(); // LINE Bot Token 與接收對象不留在共用手機上
   resetCalendarIds(); // 日曆 ID 不留在共用手機上
-  resetMenu(); // 菜單設定回到預設
-  resetCards(); // 生活圖卡設定回到預設
-  resetLobby(); // 大廳設定回到預設（全部顯示、順序跟所有應用相同）
+  resetMenu(); // 菜單回到預設
+  resetCards(); // 生活圖卡回到預設
+  resetLobby(); // 大廳回到預設（全部關閉、順序跟所有應用相同）
   resetApps(); // 插件網址與自訂編號不留在共用手機上（driveLoaded 已為 false，不會觸發存檔）
   resetTheme(); // 主色調、字體大小、深淺色也回到預設
   state.shortcuts = [...DEFAULT_SHORTCUTS]; state.dockVisible = true; emit("dock:change", [...state.shortcuts]); // 底欄快捷回到預設
   await teardownScope("server");
   choosables().forEach((r) => r.unbind()); // 含 Google 雲端模式：資料不留在共用裝置上
   resetDriveData();
-  state.readReminders = {}; emit("reminders:read", {}); // 已讀紀錄不留在共用手機上
   state.storage = { memos: "none", ledger: "none", duty: "none" };
   emit("storage:sync", { ...state.storage });
   clearToken(); forgetAccount(); resetAutoLogin(); pending = false;
@@ -331,7 +353,7 @@ on("theme:change", scheduleSettingsSave);
 on("dock:change", scheduleSettingsSave);
 on("nickname:change", scheduleSettingsSave);
 on("apps:change", scheduleSettingsSave);
-on("lobby:change", scheduleSettingsSave); // 大廳顯示/隱藏與順序
+on("lobby:change", scheduleSettingsSave); // 大廳顯示/隱藏與順序（現在只有伺服器預設值會改它，套入時不會觸發存檔）
 on("cards:change", scheduleSettingsSave); // 生活圖卡排序
 on("cards:view", scheduleSettingsSave); // 生活圖卡格式大小
 on("menu:change", scheduleSettingsSave); // 菜單排序

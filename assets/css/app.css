@@ -197,27 +197,14 @@ input[type=range] {
 #appContainer[data-view="apps"] .bg-apps-layer { opacity: 1; }
 #appContainer[data-view="apps"] #bgShapes { opacity: 0 !important; }
 
-/* 輸入框取得焦點時，外框跟著主色調（所有應用 › 擴充插件的網址欄） */
+/* 輸入框取得焦點時，外框跟著主色調 */
 .theme-focus-border:focus { border-color: var(--primary-color) !important; }
-
-/* ===== 最新提醒：有未讀時鈴鐺左右晃動（晃一下、停一下，循環） ===== */
-@keyframes bell-wiggle {
-    0%, 40%, 100% { transform: rotate(0); }
-    8% { transform: rotate(-16deg); }
-    16% { transform: rotate(14deg); }
-    24% { transform: rotate(-10deg); }
-    32% { transform: rotate(6deg); }
-}
-.bell-wiggle { display: inline-block; transform-origin: 50% 12%; animation: bell-wiggle 2.5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .bell-wiggle { animation: none; } }
 
 /* ===== 家庭公告頁：固定的暖色配色，不受外觀主題 / 主色調 / 深色模式影響 ===== */
 #appContainer[data-view="notes"],
 #appContainer[data-view="notes"] > .overflow-y-auto { background-color: #faf5f0 !important; }
 #appContainer[data-view="notes"] #bgShapes { opacity: 0 !important; }
 #appContainer[data-view="notes"] #headerMount > div { background-color: #fef3c7; border-bottom: 1px solid #fde68a; padding-top: .9rem; padding-bottom: .9rem; }
-#appContainer[data-view="notes"] #notificationBtn { background-color: #fff !important; }
-#appContainer[data-view="notes"] #bellIcon { color: #d97706 !important; }
 
 /* ===== 家庭日曆頁：方格紙 + 主題色光暈背景（跟著主色調與深淺色變化） ===== */
 #appContainer[data-view="calendar"] #bgShapes { opacity: 0 !important; }
@@ -240,7 +227,6 @@ input[type=range] {
         linear-gradient(90deg, color-mix(in srgb, var(--primary-color) 13%, transparent) 1px, transparent 1px);
     background-size: auto, auto, 26px 26px, 26px 26px;
 }
-#appContainer[data-view="calendar"] #notificationBtn,
 #appContainer[data-view="calendar"] #headerIdBtn { box-shadow: 0 2px 8px color-mix(in srgb, var(--primary-color) 30%, transparent); }
 
 /* ===== 生活圖卡頁：極簡扁平風（純色背景 + 粗圈邊框圖卡，無漸層／動畫／光澤；顏色全由主色調推算，換主題色就跟著變） ===== */
@@ -345,8 +331,6 @@ input[type=range] {
 }
 #appContainer[data-view="menu"] #headerMount > div { background-color: #fde6c8; border-bottom: 2px dashed #e3b27a; padding-top: .9rem; padding-bottom: .9rem; }
 #appContainer.dark[data-view="menu"] #headerMount > div { background-color: #2d251e; border-bottom-color: #5b4630; }
-#appContainer[data-view="menu"] #notificationBtn { background-color: #fff !important; }
-#appContainer[data-view="menu"] #bellIcon { color: var(--m-red) !important; }
 
 .bg-menu-layer {
     position: sticky; top: 0; height: var(--app-h); margin-bottom: calc(-1 * var(--app-h)); flex: none; overflow: hidden;
@@ -589,10 +573,8 @@ input[type=range] {
 
 /* 右側滑出的設定視窗：收起時（在畫面外）不要把陰影／邊線滲進畫面右緣 */
 #settingsPage.translate-x-full,
-#appsOptionsPage.translate-x-full,
 #cardsOptionsPage.translate-x-full,
-#calendarIdPage.translate-x-full,
-#adminReminderPage.translate-x-full {
+#calendarIdPage.translate-x-full {
     box-shadow: none !important;
     border-color: transparent !important;
     visibility: hidden;
@@ -637,7 +619,6 @@ input[type=range] {
     --bh: rgba(255, 255, 255, .35);
     background-color: color-mix(in srgb, var(--primary-dark) 16%, #0f172a) !important;
 }
-#appContainer[data-view="bowl"] #notificationBtn,
 #appContainer[data-view="bowl"] #headerBowlBtn { box-shadow: 0 2px 8px color-mix(in srgb, var(--primary-color) 30%, transparent); }
 
 /* 開關（checkbox）：關 = 灰色軌道 + 圓鈕在左 + 文字「關」；開 = 主色調軌道 + 圓鈕在右 + 文字「開」

@@ -1,4 +1,4 @@
-// 共用 Bottom Sheet（最新提醒 / 帳號登入）模板
+// 共用 Bottom Sheet（帳號登入）模板
 export const bottomSheetTemplate = `
         <div id="bottomSheet" class="bottom-sheet closed absolute bottom-0 left-0 right-0 bg-[#fcfbf9] dark:bg-slate-900 rounded-t-[36px] z-50 flex flex-col justify-between soft-shadow-lg border-t border-slate-200/60 dark:border-slate-800">
             <!-- 共用 Header -->
@@ -7,17 +7,10 @@ export const bottomSheetTemplate = `
                     <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full hover:bg-slate-400 transition-colors"></div>
                 </div>
                 <div class="w-full flex items-center justify-between mt-1">
-                    <div class="w-10 h-10 relative shrink-0">
-                        <select id="reminderFilter" aria-label="篩選提醒" class="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-[3.75rem] pl-2 pr-0 rounded-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 theme-text-primary cursor-pointer">
-                            <option value="unread">未讀</option>
-                            <option value="read">已讀</option>
-                        </select>
-                    </div>
-                    <!-- 動態渲染頁頭標題 -->
+                    <div class="w-10 h-10 shrink-0"></div>
                     <div id="sheetHeaderTitle" class="flex items-center gap-2">
-                        <i class="fa-solid fa-bell text-base theme-text-primary"></i>
-                        <span class="text-lg font-black text-slate-800 dark:text-slate-100 tracking-wider">最新提醒</span>
-                        <span id="unreadHeaderBadge" class="hidden px-2 py-0.5 rounded-full theme-bg-primary text-white text-[10px] font-bold">0 則未讀</span>
+                        <i class="fa-solid fa-right-to-bracket text-base theme-text-primary"></i>
+                        <span class="text-lg font-black text-slate-800 dark:text-slate-100 tracking-wider">帳號登入</span>
                     </div>
                     <button data-action="close-sheet" title="關閉視窗" class="w-10 h-10 rounded-full bg-slate-200/60 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-90">
                         <i class="fa-solid fa-xmark text-lg"></i>
@@ -25,15 +18,8 @@ export const bottomSheetTemplate = `
                 </div>
             </div>
 
-            <!-- 內容區塊 1: 最新提醒 -->
-            <div id="sheetContentNotification" class="flex-1 flex flex-col overflow-hidden">
-                <div id="notificationList" class="flex-1 overflow-y-auto px-4 py-3 space-y-4 no-scrollbar">
-                </div>
-
-            </div>
-
-            <!-- 內容區塊 2: 帳號登入 (使用 Google 帳號登入) -->
-            <div id="sheetContentLogin" class="flex-1 flex flex-col justify-center items-center px-6 py-8 space-y-6 hidden">
+            <!-- 帳號登入 (使用 Google 帳號登入) -->
+            <div id="sheetContentLogin" class="flex-1 flex flex-col justify-center items-center px-6 py-8 space-y-6">
                 <div class="text-center space-y-2">
                     <div class="w-14 h-14 rounded-3xl theme-bg-light theme-text-primary flex items-center justify-center text-2xl mx-auto mb-2 soft-shadow-sm">
                         <i class="fa-solid fa-user-lock"></i>

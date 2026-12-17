@@ -51,5 +51,5 @@ export function setChip(id, data) {
 }
 
 on("route:change", syncVisibility);
-on("lobby:change", syncVisibility); // 大廳設定 / 啟用停用改變時，重新判斷要不要顯示
+on("lobby:change", syncVisibility); // 大廳設定（伺服器預設值）/ 啟用停用改變時，重新判斷要不要顯示
 on("apps:change", syncVisibility);

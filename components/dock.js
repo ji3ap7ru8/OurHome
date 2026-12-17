@@ -6,7 +6,6 @@ import { isEnabled } from "../core/apps-model.js";
 
 const DOCK_ACTIONS = {
   settings: { action: "open-settings", mode: "all" },
-  notification: { action: "open-sheet", sheet: "notification" },
   status: { action: "open-settings", mode: "status" },
   logout: { action: "logout" },
 };
@@ -16,7 +15,7 @@ export function mountDock() {
     "dock-shortcut": (el) => { if (!updateDockShortcut(Number(el.dataset.index), el.value)) el.value = state.shortcuts[Number(el.dataset.index)]; },
   });
   on("dock:change", renderDock);
-  on("apps:change", renderDock); // 管理應用：停用的應用不能用快捷列
+  on("apps:change", renderDock); // 伺服器預設值停用的應用不能用快捷列
   on("route:change", renderDock);
   renderDock();
 }
