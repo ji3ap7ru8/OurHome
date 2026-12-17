@@ -74,7 +74,14 @@ export function friendlyError(e, scope = "") {
 }
 
 /* ---------- 設定快照 / 套用 ---------- */
-const snapshotSettings = () => ({ theme: snapshotTheme(), shortcuts: [...state.shortcuts], dockVisible: state.dockVisible !== false, apps: snapshotApps(), lobby: snapshotLobby(), cards: snapshotCards(), menu: snapshotMenu(), nickname: state.nickname || "", storage: { ...state.storage }, calendarIds: snapshotCalendarIds(), lineBotToken: snapshotLineBotToken(), lineRelayUrl: snapshotLineRelayUrl(), lineBotIds: snapshotLineBotIds(), autoLogin: snapshotAutoLogin() });
+const snapshotSettings = () => keepSaved({ theme: snapshotTheme(), shortcuts: [...state.shortcuts], dockVisible: state.dockVisible !== false, apps: snapshotApps(), lobby: snapshotLobby(), cards: snapshotCards(), menu: snapshotMenu(), nickname: state.nickname || "", storage: { ...state.storage }, calendarIds: snapshotCalendarIds(), lineBotToken: snapshotLineBotToken(), lineRelayUrl: snapshotLineRelayUrl(), lineBotIds: snapshotLineBotIds(), autoLogin: snapshotAutoLogin() });
+// 已移除功能的設定值（提示說明、帳密庫、私人端）原樣寫回，不刪除、不改寫
+function keepSaved(next) {
+  const old = cfg.settings || {};
+  const storage = { ...(old.storage || {}), ...next.storage };
+  for (const k of Object.keys(next.storage)) if (old.storage?.[k] === "private" && next.storage[k] === "none") storage[k] = "private";
+  return { ...old, ...next, storage };
+}
 
 function applySettings(s) {
   if (!s) return;
@@ -148,8 +155,8 @@ async function setRepoMode(r, want, carry) {
 async function applyStorage(my = session) {
   for (const r of choosables()) {
     // 依已儲存的設定：server 維持伺服器；其他（含舊的「不保存」）登入後一律存 Google 雲端
-    const want = state.storage[r.name] === "server" ? "server" : state.isLoggedIn && isCloudMode() ? "google" : "none";
-    state.storage[r.name] = want;
+    const want = state.storage[r.name] || "none"; // 完全照已儲存的值
+    if (want === "google" && !(state.isLoggedIn && isCloudMode())) continue;
     try { await setRepoMode(r, want, false); }
     catch (e) { if (my === session) { showToast(`${STORE_LABEL[r.name]}無法連到${want === "google" ? " Google 雲端" : "伺服器"}：${friendlyError(e)}`, 5000) } }
   }
@@ -220,6 +227,7 @@ export async function afterLogin(accessToken) {
     setStatus("server", "unset");
     return;
   }
+  if (!cfg.settings?.storage) state.storage = { memos: "google", ledger: "google", duty: "google" }; // 從未儲存過位置的新使用者
   applySettings(cfg.settings);
   emit("cloud:config", configForUi());
   await connectScope("server", accessToken, my);
@@ -528,7 +536,8 @@ async function _importBundleFile(file) {
   const replacesFirebase = state.isLoggedIn && isCloudMode() && driveLoaded && !!bundle.firebase?.server;
   if (!confirm(`要還原這份資料包嗎？\n含 ${names.length} 個資料集；同編號的資料會被覆蓋，其他資料不會被刪除。` + (replacesFirebase ? "\n\n⚠️ 這份檔案也會取代你目前的 Firebase 連線設定。只還原你自己匯出、確定來源可信的檔案。" : ""))) return;
   // LINE Bot Token / 中繼站網址不從檔案還原（惡意檔案可把訊息導去別人的伺服器），請在設定裡自己填
-  applySettings((({ lineBotToken, lineRelayUrl, storage, ...rest }) => rest)(bundle.settings || {}));
+  applySettings((({ lineBotToken, lineRelayUrl, ...rest }) => rest)(bundle.settings || {}));
+  if (state.isLoggedIn) await applyStorage();
   let n = 0, skipped = [];
   for (const r of allRepos()) {
     const list = bundle.data?.[r.name];
@@ -587,7 +596,7 @@ async function _importDriveConfigFile(file) {
   if (!confirm("要用這個檔案取代雲端硬碟裡的設定嗎？\n目前的系統設定與 firebaseConfig 會被覆蓋，並重新連線伺服器。")) return;
   try {
     const token = await getAccessToken();
-    cfg = { ...BLANK(), firebaseServer: inc.firebaseServer || null, defaults: cfg.defaults, settings: inc.settings || null }; // 匯入的是使用者設定：寫進 settings，不動 default
+    cfg = { ...BLANK(), firebaseServer: inc.firebaseServer || null, firebasePrivate: inc.firebasePrivate || null, defaults: cfg.defaults, settings: inc.settings || null }; // 匯入的是使用者設定：寫進 settings，不動 default
     applySettings(cfg.settings);
     await pushDrive(token); // 寫回 appDataFolder
     pending = false;

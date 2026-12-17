@@ -14,7 +14,7 @@ let alive = false;
 const usedCats = () => [...new Set(memos.map((m) => m.category).filter((c) => c && c !== DEFAULT_CAT))];
 // 依「系統設定 > 儲存位置 > 我的筆記」的設定顯示對應說明
 const STORE_NOTE = {
-  none: { icon: "fa-user-secret", cls: "bg-amber-100 text-amber-900", text: "訪客模式只會暫存資料，重整網頁將會清除；登入後自動儲存。" },
+  none: { icon: "fa-user-secret", cls: "bg-amber-100 text-amber-900", text: "目前只會暫存資料，重整網頁將會清除。" },
   google: { icon: "fa-brands fa-google-drive", cls: "bg-sky-100 text-sky-900", text: "新增筆記將儲存至個人雲端硬碟中，資料如過大將佔用個人雲端空間需注意。" },
   server: { icon: "fa-server", cls: "bg-orange-100 text-orange-900", text: "新增筆記將儲存至伺服器中，依使用者帳號分區存放。" },
 };
