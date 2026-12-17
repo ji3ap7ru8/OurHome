@@ -3,7 +3,7 @@
 import { state, on } from "../core/store.js";
 import { showToast } from "../core/toast.js";
 import { registerActions } from "../core/actions.js";
-import { saveFirebaseConfigs, exportDriveConfig, importDriveConfigFile, syncNow, refreshApiData, restoreDefaults, exportBundle, importBundleFile } from "../core/cloud.js";
+import { saveFirebaseConfigs, exportDriveConfig, importDriveConfigFile, syncNow, restoreDefaults, exportBundle, importBundleFile } from "../core/cloud.js";
 import { configToText } from "../core/fbconfig.js";
 
 const $ = (id) => document.getElementById(id);
@@ -89,44 +89,6 @@ function paintInputs() {
   $("firebaseServerInput").placeholder = "貼上伺服器 firebaseConfig...";
 }
 
-// ---- 儲存位置（我的筆記 / 記帳本 / 值班表）----
-const STORE_KEYS = ["memos", "ledger", "duty"];
-const radios = (key) => document.querySelectorAll(`input[name="store-${key}"]`);
-const picked = (key) => document.querySelector(`input[name="store-${key}"]:checked`)?.value || "none";
-const MODE_TEXT = { none: "不保存", google: "Google 雲端", server: "Firebase 伺服器" };
-
-// 把「已生效的設定」畫回選項（只在設定改變 / 登入狀態改變時呼叫，避免蓋掉使用者還沒按儲存的選擇）
-function paintStorageChoice() {
-  STORE_KEYS.forEach((k) => {
-    const cur = state.storage[k] || "none";
-    radios(k).forEach((r) => { r.checked = r.value === cur; });
-  });
-  paintStorage();
-}
-
-// 選項是否可選、目前狀態文字：不動使用者已點選但尚未儲存的選擇
-function paintStorage() {
-  const canGoogle = state.isLoggedIn && state.cloud.mode === "google";
-  STORE_KEYS.forEach((k) => {
-    radios(k).forEach((r) => {
-      const off = (r.value === "google" && !canGoogle);
-      r.disabled = off;
-      r.nextElementSibling?.classList.toggle("opacity-40", off);
-      r.parentElement.classList.toggle("cursor-not-allowed", off);
-      if (off && r.checked) {
-        r.checked = false;
-        const fb = [...radios(k)].find((x) => x.value === (state.storage[k] === "google" ? "none" : state.storage[k] || "none"));
-        if (fb) fb.checked = true;
-      }
-    });
-    const el = document.querySelector(`[data-store-status="${k}"]`);
-    if (el) {
-      const cur = state.storage[k] || "none";
-      el.textContent = `目前：${MODE_TEXT[cur]}`;
-      el.className = "ml-auto text-[10px] font-bold " + (cur === "none" ? "text-slate-400" : "text-emerald-600 dark:text-emerald-400");
-    }
-  });
-}
 
 // 〔立即同步〕按鈕：同步中不可重複按
 function paintSync() {
@@ -145,12 +107,6 @@ function paintBackup() {
     b.disabled = working;
   });
   $("backupDriveHint")?.classList.toggle("hidden", state.isLoggedIn);
-  // API 資料更新：進行中顯示「更新中…」並轉圈
-  const a = $("apiRefreshBtn");
-  if (a) {
-    a.querySelector("[data-label]").textContent = working ? "更新中…" : "API 資料更新";
-    a.querySelector("[data-icon]").classList.toggle("fa-spin", working);
-  }
 }
 
 function paintAll() {
@@ -164,7 +120,6 @@ function paintAll() {
   paintInputs();
   paintSync();
   paintBackup();
-  paintStorage();
 }
 
 // 開啟檔案選擇器，選到 .json 就交給 handler
@@ -179,29 +134,19 @@ function pickJson(handler) {
 export function mountCloudSettings() {
   registerActions({
     "sync-now": () => syncNow(),
-    "api-refresh": () => refreshApiData(),
     "restore-defaults": () => restoreDefaults(),
     "drive-export": () => exportDriveConfig(),
     "drive-import": () => pickJson(importDriveConfigFile),
     "fb-save": () => saveFirebaseConfigs({
       server: $("firebaseServerInput").disabled ? null : $("firebaseServerInput").value, // 未登入時伺服器框上鎖，略過
     }),
-    // 儲存位置卡片的〔儲存位置設定〕：套用 我的筆記 / 記帳本 / 值班表 的儲存位置
-    "storage-save": async () => {
-      await saveFirebaseConfigs({}, { memos: picked("memos"), ledger: picked("ledger"), duty: picked("duty") });
-      paintStorageChoice(); // 沒套用成功的選項（例如伺服器沒連上）退回目前實際的儲存位置
-    },
     "bundle-export": () => exportBundle(),
     "bundle-import": () => pickJson(importBundleFile),
   });
 
   on("cloud:change", paintAll);
-  on("auth:change", () => { paintAll(); paintStorageChoice(); });
-  on("storage:sync", paintStorageChoice);
-  on("storage:change", paintStorageChoice);
   on("cloud:config", ({ server }) => {
     $("firebaseServerInput").value = configToText(server);
   });
   paintAll();
-  paintStorageChoice();
 }

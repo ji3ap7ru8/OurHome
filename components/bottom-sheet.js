@@ -1,9 +1,7 @@
 // 共用 Bottom Sheet：最新提醒 / 帳號登入
 import { bottomSheetTemplate } from "./bottom-sheet.template.js";
 import { on, emit, state } from "../core/store.js";
-import { registerActions } from "../core/actions.js";
 import { closeSheet } from "../core/overlay.js";
-import { tryUnlockAdmin } from "../core/admin.js";
 import { showToast } from "../core/toast.js";
 import { saveReads, removeReads } from "../core/reminder-reads.js";
 import { remindersApi, levelOf, timeText, esc } from "../core/reminders.js";
@@ -33,22 +31,9 @@ let filter = "unread"; // 篩選：unread 未讀 / read 已讀；每次開啟「
 const shown = () => visible().filter((r) => (filter === "unread" ? !isRead(r) : isRead(r)));
 const unreadCount = () => visible().filter((r) => !isRead(r)).length;
 
-function submitAdminPassword() {
-  const input = document.getElementById("adminPasswordInput");
-  const err = document.getElementById("adminPasswordError");
-  const r = tryUnlockAdmin(input?.value || "");
-  if (r.ok) { closeSheet(); showToast("管理員功能已解鎖"); return; }
-  if (err) { err.textContent = r.msg; err.classList.remove("hidden"); }
-  if (input) { input.value = ""; input.focus(); }
-}
-
 const TITLE_LOGIN = `
   <i class="fa-solid fa-right-to-bracket text-base theme-text-primary"></i>
   <span class="text-lg font-black text-slate-800 dark:text-slate-100 tracking-wider">帳號登入</span>`;
-
-const TITLE_ADMIN = `
-  <i class="fa-solid fa-user-shield text-base theme-text-primary"></i>
-  <span class="text-lg font-black text-slate-800 dark:text-slate-100 tracking-wider">管理員驗證</span>`;
 
 const titleNotification = () => `
   <i class="fa-solid fa-bell text-base theme-text-primary"></i>
@@ -58,10 +43,6 @@ const titleNotification = () => `
 export function mountBottomSheet(mountEl) {
   mountEl.innerHTML = bottomSheetTemplate;
 
-  registerActions({
-    "admin-verify": () => submitAdminPassword(),
-  });
-  document.getElementById("adminPasswordInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") submitAdminPassword(); });
 
   document.getElementById("reminderFilter")?.addEventListener("change", (e) => { filter = e.target.value === "read" ? "read" : "unread"; renderNotifications(); });
   on("overlay:change", ({ sheet }) => { render(sheet); });
@@ -117,33 +98,21 @@ function render(type) {
   const sheet = document.getElementById("bottomSheet");
   const contentNotification = document.getElementById("sheetContentNotification");
   const contentLogin = document.getElementById("sheetContentLogin");
-  const contentAdmin = document.getElementById("sheetContentAdmin");
   const headerTitle = document.getElementById("sheetHeaderTitle");
   if (!sheet) return;
 
   if (!type) {
     sheet.classList.remove("open-default", "open-expanded");
     sheet.classList.add("closed");
-    document.getElementById("adminPasswordInput")?.blur();
     return;
   }
 
   const isLogin = type === "login";
-  const isAdmin = type === "admin";
-  contentNotification.classList.toggle("hidden", isLogin || isAdmin);
+  contentNotification.classList.toggle("hidden", isLogin);
   contentLogin.classList.toggle("hidden", !isLogin);
-  contentAdmin.classList.toggle("hidden", !isAdmin);
-  document.getElementById("reminderFilter")?.classList.toggle("hidden", isLogin || isAdmin); // 篩選只在「最新提醒」顯示
-  if (!isLogin && !isAdmin) { filter = "unread"; const f = document.getElementById("reminderFilter"); if (f) f.value = "unread"; renderNotifications(); } // 每次開啟都預設看未讀
-  headerTitle.innerHTML = isAdmin ? TITLE_ADMIN : isLogin ? TITLE_LOGIN : titleNotification();
-  sheet.style.zIndex = isAdmin ? "60" : ""; // 管理員驗證從系統設定裡彈出，要蓋在設定視窗上面
-  if (isAdmin) {
-    const input = document.getElementById("adminPasswordInput");
-    const err = document.getElementById("adminPasswordError");
-    if (input) { input.value = ""; setTimeout(() => input.focus(), 350); }
-    if (err) err.classList.add("hidden");
-  }
-
+  document.getElementById("reminderFilter")?.classList.toggle("hidden", isLogin); // 篩選只在「最新提醒」顯示
+  if (!isLogin) { filter = "unread"; const f = document.getElementById("reminderFilter"); if (f) f.value = "unread"; renderNotifications(); } // 每次開啟都預設看未讀
+  headerTitle.innerHTML = isLogin ? TITLE_LOGIN : titleNotification();
   if (sheet.classList.contains("closed")) {
     sheet.style.height = "";
     sheet.classList.remove("open-expanded");

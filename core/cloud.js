@@ -147,10 +147,11 @@ async function setRepoMode(r, want, carry) {
 // 依 state.storage 讓各資料集切到對應位置（登入載入設定後呼叫；不帶走訪客在畫面上輸入的資料）
 async function applyStorage(my = session) {
   for (const r of choosables()) {
-    const want = state.storage[r.name] || "none";
-    if (want === "google" && !(state.isLoggedIn && isCloudMode())) { state.storage[r.name] = "none"; continue; }
+    // 依已儲存的設定：server 維持伺服器；其他（含舊的「不保存」）登入後一律存 Google 雲端
+    const want = state.storage[r.name] === "server" ? "server" : state.isLoggedIn && isCloudMode() ? "google" : "none";
+    state.storage[r.name] = want;
     try { await setRepoMode(r, want, false); }
-    catch (e) { if (my === session) { showToast(`${STORE_LABEL[r.name]}無法連到${want === "google" ? " Google 雲端" : "伺服器"}：${friendlyError(e)}`, 5000); state.storage[r.name] = "none"; } }
+    catch (e) { if (my === session) { showToast(`${STORE_LABEL[r.name]}無法連到${want === "google" ? " Google 雲端" : "伺服器"}：${friendlyError(e)}`, 5000) } }
   }
   emit("storage:sync", { ...state.storage });
 }
@@ -165,24 +166,6 @@ async function reloadDriveRepos() {
 }
 
 // 設定頁按〔儲存並同步〕：套用使用者選的儲存位置。回傳要顯示的訊息陣列
-async function commitStorage(sel) {
-  const msgs = [];
-  for (const r of choosables()) {
-    const want = sel[r.name] || "none";
-    if (want === state.storage[r.name] && r.mode() === want) continue;
-    const label = STORE_LABEL[r.name];
-    if (want === "google" && !(state.isLoggedIn && isCloudMode())) { msgs.push(`${label}：Google 雲端要先登入帳號`); continue; }
-    if (want === "server" && !conns.server) { msgs.push(`${label}：${isFirebaseConfigured("server") ? "請先登入Google並等伺服器連線完成" : "未設定伺服器，請先到系統設定貼上 firebaseConfig"}`); continue; }
-    try {
-      await setRepoMode(r, want, true);
-      state.storage[r.name] = want;
-      msgs.push(`${label}→${want === "google" ? "Google 雲端" : want === "server" ? "Firebase 伺服器" : "不保存"}`);
-    } catch (e) { msgs.push(`${label}：${friendlyError(e, "server")}`); }
-  }
-  emit("storage:change", { ...state.storage });
-  return msgs;
-}
-
 async function teardownScope(scope) {
   reposOf(scope).forEach((r) => r.unbind());
   if (scope === "server") unbindReads();
@@ -366,7 +349,7 @@ function needCloud() {
 // 設定頁唯一的〔儲存並同步〕：一次處理兩個輸入框（texts.server / texts.private，null = 該框不可用，略過）＋儲存位置（storageSel）
 //   有變更 → 存進雲端硬碟（登入時）→ 立刻連線 Firebase 並同步資料；沒變更但還沒連上 → 重新連線
 let savingFb = false;
-export async function saveFirebaseConfigs(texts, storageSel = null) {
+export async function saveFirebaseConfigs(texts) {
   if (savingFb) return;
   const viaDrive = state.isLoggedIn && isCloudMode();
   const scopes = ["server"].filter((s) => texts[s] != null);
@@ -383,8 +366,7 @@ export async function saveFirebaseConfigs(texts, storageSel = null) {
     if (same && (next === null || state.cloud[scope] === "ok")) continue;
     jobs.push({ scope, key, next, changed: !same, remove: next === null });
   }
-  const storageChanged = !!storageSel && choosables().some((r) => (storageSel[r.name] || "none") !== state.storage[r.name]);
-  if (!jobs.length && !storageChanged) return showToast("沒有變更");
+  if (!jobs.length) return showToast("沒有變更");
   if (jobs.some((j) => j.remove) && !confirm("確定移除這組 firebaseConfig？（雲端資料不會被刪除）")) return;
   savingFb = true;
   try {
@@ -399,15 +381,6 @@ export async function saveFirebaseConfigs(texts, storageSel = null) {
         const st = state.cloud[j.scope];
         parts.push(`${label[j.scope]}${j.remove ? "已移除" : st === "ok" ? "已連線" : "連線失敗（" + (state.cloud.detail[j.scope] || "未知原因") + "）"}`);
       });
-    }
-    if (storageSel) {
-      parts.push(...(await commitStorage(storageSel)));
-      // 儲存位置的選擇（連同系統設定）立刻寫進 Google 雲端硬碟，不等背景延遲存檔
-      if (viaDrive && storageChanged) {
-        clearTimeout(saveTimer);
-        try { await pushDrive(token); pending = false; setStatus("drive", "ok", "已儲存到雲端"); parts.push("儲存位置已存到雲端硬碟"); }
-        catch (e) { markPending(e); }
-      }
     }
     state.cloud.ready = true;
     emit("cloud:ready");
@@ -473,61 +446,7 @@ export async function syncNow() {
   }
 }
 
-// 「備份還原」的〔API 資料更新〕：
-//   已登入：重新取得 Google 授權 → 讀伺服器 Firestore 的 default/default → 強制複寫雲端硬碟的 default 檔
-//   （Firestore 文件裡有的欄位才覆寫：firebaseServer、calendarIds、lineBotToken、lineBotIds、plugins、bowlEmails；
-//    firebasePrivate 不在 Firestore，維持雲端硬碟原本的）→ 做一次完整同步 → 通知日曆重新讀取
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("讀取逾時，請檢查網路")), ms))]);
-
-export const refreshApiData = () => withBusy(["drive", "server"], _refreshApiData);
-async function _refreshApiData() {
-  if (state.cloud.syncing) return;
-  if (!state.isLoggedIn || !isCloudMode()) { await syncNow(); return; }
-  if (!driveLoaded) return showToast("雲端設定還在載入，請稍候");
-  clearToken(); // 一定要在第一個 await 之前，授權續期才算「使用者點擊」
-  try {
-    const token = await getAccessToken();
-    if (!cfg.firebaseServer) return showToast("尚未設定伺服器 firebaseConfig，讀不到 Firestore 的 default");
-    if (!conns.server || state.cloud.server !== "ok") await connectScope("server", token);
-    if (!conns.server) return showToast("伺服器端沒連上：" + (state.cloud.detail.server || "請檢查 firebaseConfig"), 5000);
-    const { sdk, db } = conns.server;
-    const snap = await timeout(sdk.getDoc(sdk.doc(db, "default", "default")), 15000);
-    if (!snap.exists()) return showToast("伺服器 Firestore 沒有 default 集合底下的 default 文件，雲端硬碟沒有變動", 5000);
-    const src = snap.data() || {};
-
-    let nextServer = null;
-    if (src.firebaseServer !== undefined) {
-      const p = parseFirebaseConfig(JSON.stringify(src.firebaseServer || {}));
-      if (p.error || p.empty) return showToast("Firestore default 的 firebaseServer 不完整：" + (p.error || "是空的") + "；雲端硬碟沒有變動", 5000);
-      nextServer = p.config;
-    }
-
-    applying = true; // 套用時不要觸發背景存檔：下面統一寫一次
-    try {
-      const nd = { ...(cfg.defaults || {}) };
-      if (nextServer) { cfg.firebaseServer = nextServer; nd.firebaseServer = nextServer; } // 預設與目前設定同步成 Firestore 的
-      if (Array.isArray(src.calendarIds)) { applyCalendarIds(src.calendarIds); nd.calendarIds = snapshotCalendarIds(); }
-      if (typeof src.lineBotToken === "string" || typeof src.lineRelayUrl === "string" || Array.isArray(src.lineBotIds)) {
-        applyLineBotIds(src.lineBotIds, src.lineBotToken, src.lineRelayUrl);
-        if (typeof src.lineRelayUrl === "string") nd.lineRelayUrl = snapshotLineRelayUrl();
-        if (typeof src.lineBotToken === "string") nd.lineBotToken = snapshotLineBotToken();
-        if (Array.isArray(src.lineBotIds)) nd.lineBotIds = snapshotLineBotIds();
-      }
-      if (Array.isArray(src.plugins)) { applyApps({ ...snapshotApps(), plugins: src.plugins }); nd.plugins = snapshotApps().plugins; }
-      if (Array.isArray(src.bowlEmails)) nd.bowlEmails = cleanBowlEmails(src.bowlEmails); // 換誰洗碗可進入的電子郵件（只存在 default，不進使用者設定）
-      cfg.defaults = Object.keys(nd).length ? nd : null; // 這就是雲端硬碟 default 檔的預設參數；目前設定也已同步成預設值
-    } finally { applying = false; }
-
-    await pushDrive(token, true); // 強制複寫雲端硬碟的 default（settings 檔裡跟預設一樣的項目會一併移除）。default 只有這裡會寫
-    pending = false;
-    emit("cloud:config", configForUi());
-    await syncNow(); // 重新讀取雲端硬碟、重新連線（伺服器 firebaseConfig 若有變也會用新的）
-    if (state.cloud.drive !== "error") {
-      emit("api:refresh");
-      showToast("已用 Firestore 的 default 覆寫雲端硬碟的 default，並完成同步", 5000);
-    }
-  } catch (e) { showToast("API 資料更新失敗：" + friendlyError(e, "server"), 5000); }
-}
 
 // 〔還原預設參數〕：不連 Firestore，直接讀雲端硬碟 default 檔的預設參數（日曆 ID、LINE Bot、擴充插件）套用到目前設定。
 // 使用者自己改過的會被取代；settings 檔裡對應的項目會一併移除，之後就是「沒改過 = 用 default」。
@@ -539,7 +458,7 @@ async function _restoreDefaults() {
     const r = await readConfig(token);
     fileId = r.fileId;
     const d = r.data?.defaults;
-    if (!d) return showToast("雲端硬碟的 default 還沒有預設參數，請先按「API 資料更新」");
+    if (!d) return showToast("雲端硬碟的 default 還沒有預設參數，目前沒有可還原的資料");
     if (!confirm("要用雲端硬碟 default 的預設參數還原嗎？\n日曆 ID、LINE Bot、擴充插件會回到預設值（你自己改過的會被取代）。")) return;
     cfg.defaults = d;
     const serverChanged = !!d.firebaseServer && JSON.stringify(d.firebaseServer) !== JSON.stringify(cfg.firebaseServer);
@@ -609,7 +528,7 @@ async function _importBundleFile(file) {
   const replacesFirebase = state.isLoggedIn && isCloudMode() && driveLoaded && !!bundle.firebase?.server;
   if (!confirm(`要還原這份資料包嗎？\n含 ${names.length} 個資料集；同編號的資料會被覆蓋，其他資料不會被刪除。` + (replacesFirebase ? "\n\n⚠️ 這份檔案也會取代你目前的 Firebase 連線設定。只還原你自己匯出、確定來源可信的檔案。" : ""))) return;
   // LINE Bot Token / 中繼站網址不從檔案還原（惡意檔案可把訊息導去別人的伺服器），請在設定裡自己填
-  applySettings((({ lineBotToken, lineRelayUrl, ...rest }) => rest)(bundle.settings || {}));
+  applySettings((({ lineBotToken, lineRelayUrl, storage, ...rest }) => rest)(bundle.settings || {}));
   let n = 0, skipped = [];
   for (const r of allRepos()) {
     const list = bundle.data?.[r.name];

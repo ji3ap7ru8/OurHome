@@ -24,12 +24,6 @@ export function openSheet(type = "notification") {
 }
 
 // 管理員驗證視窗：和「最新提醒」同一個底部彈窗，但不關閉系統設定（驗證完回到設定繼續用）
-export function openAdminVerify() {
-  state.overlay.sheet = "admin";
-  syncBackdrop();
-  emit("overlay:change", { ...state.overlay });
-}
-
 export function closeSheet() {
   state.overlay.sheet = null;
   syncBackdrop();
@@ -117,17 +111,3 @@ export function closeAll() {
   emit("overlay:change", { ...state.overlay });
 }
 
-// 管理員「最新提醒」編輯視窗：疊在系統設定上面（設定視窗保持開著，返回就回到設定）
-export function openAdminReminder() {
-  state.overlay.sheet = null;
-  state.overlay.admin = "reminder";
-  syncBackdrop();
-  emit("overlay:change", { ...state.overlay });
-}
-
-export function closeAdminReminder() {
-  if (!state.overlay.admin) return;
-  state.overlay.admin = null;
-  syncBackdrop();
-  emit("overlay:change", { ...state.overlay });
-}

@@ -155,7 +155,7 @@ function renderEmailLocked() {
   const mail = state.account?.email || "";
   const msg = getBowlEmails().length
     ? `目前登入的帳號${mail ? `（${esc(mail)}）` : ""}不在可進入的名單內。<br>請請管理員把你的電子郵件加進名單。`
-    : "還沒有設定可進入的成員名單。<br>請管理員在 Firestore 的 default 填入 bowlEmails，再到系統設定按「API 資料更新」。";
+    : "還沒有設定可進入的成員名單。<br>請管理員在 Firestore 的 default 填入 bowlEmails。";
   return `<div class="pt-1"></div>
     <div class="text-center py-12 px-4">
       <div class="w-20 h-20 mx-auto rounded-full bg-white dark:bg-slate-800 soft-shadow-md flex items-center justify-center mb-5"><i class="fa-solid fa-lock text-3xl theme-text-primary"></i></div>

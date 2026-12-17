@@ -7,7 +7,6 @@ import { mountHeader } from "../components/header.js";
 import { mountDock } from "../components/dock.js";
 import { mountBottomSheet } from "../components/bottom-sheet.js";
 import { mountSettingsPanel } from "../components/settings-panel.js";
-import { mountAdminReminder } from "../components/admin-reminder.js";
 import { mountCalendarIds } from "../components/calendar-ids.js";
 import { mountAppsOptions } from "../components/apps-options.js";
 import { mountCardsOptions } from "../components/cards-options.js";
@@ -42,7 +41,6 @@ export function bootstrap() {
   mountDock();
   mountBottomSheet(document.getElementById("bottomSheetMount"));
   mountSettingsPanel(document.getElementById("settingsMount"));
-  mountAdminReminder();
   mountAppsOptions(document.getElementById("appsOptionsMount"));
   const calMount = document.createElement("div"); // 家庭日曆的 ︙ ID設定視窗：掛在所有應用設定旁邊
   calMount.id = "calendarIdMount";

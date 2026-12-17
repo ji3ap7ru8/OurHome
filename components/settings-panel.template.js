@@ -246,102 +246,6 @@ export const settingsPanelTemplate = `
                     </div>
                 </div>
 
-                <!-- 儲存位置 (預設收合)：我的筆記、記帳本各自選 不保存 / Google 雲端（components/cloud-settings.js 處理） -->
-                <div id="cardStorage" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all">
-                    <button data-accordion-trigger="storage" aria-expanded="false" aria-controls="contentStorage" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl theme-bg-light theme-text-primary flex items-center justify-center text-base font-bold shrink-0">
-                                <i class="fa-solid fa-location-dot"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">儲存位置</h3>
-                                <p class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">我的筆記、記帳本、值班表要存到哪裡</p>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 acc-arrow"></i>
-                    </button>
-                    <div id="contentStorage" class="acc-body" data-accordion-body="storage">
-                        <div class="acc-inner">
-                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-3">
-            <div class="space-y-1.5">
-                <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-note-sticky text-xs text-orange-500"></i>我的筆記<span data-store-status="memos" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-3 gap-1">
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-memos" value="google" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-brands fa-google-drive text-sm"></i><span class="leading-tight">Google<br>雲端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">安全</span>
-                    </span>
-                </label>
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-memos" value="none" class="peer sr-only" checked>
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-ban text-sm"></i><span class="leading-tight">不保存<br>&nbsp;</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">預設</span>
-                    </span>
-                </label>
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-memos" value="server" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-server text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">快速</span>
-                    </span>
-                </label>
-                </div>
-            </div>
-            <div class="space-y-1.5">
-                <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-book text-xs text-orange-500"></i>記帳本<span data-store-status="ledger" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-3 gap-1">
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-ledger" value="google" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-brands fa-google-drive text-sm"></i><span class="leading-tight">Google<br>雲端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">安全</span>
-                    </span>
-                </label>
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-ledger" value="none" class="peer sr-only" checked>
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-ban text-sm"></i><span class="leading-tight">不保存<br>&nbsp;</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">預設</span>
-                    </span>
-                </label>
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-ledger" value="server" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-server text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">快速</span>
-                    </span>
-                </label>
-                </div>
-            </div>
-            <div class="space-y-1.5">
-                <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-xs text-orange-500"></i>值班表<span data-store-status="duty" class="ml-auto text-[10px] font-bold text-slate-400"></span></div>
-                <div class="grid grid-cols-3 gap-1">
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-duty" value="google" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-brands fa-google-drive text-sm"></i><span class="leading-tight">Google<br>雲端</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">安全</span>
-                    </span>
-                </label>
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-duty" value="none" class="peer sr-only" checked>
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-ban text-sm"></i><span class="leading-tight">不保存<br>&nbsp;</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">預設</span>
-                    </span>
-                </label>
-                <label class="cursor-pointer block">
-                    <input type="radio" name="store-duty" value="server" class="peer sr-only">
-                    <span class="flex flex-col items-center justify-start gap-0.5 h-full py-1.5 px-0.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 text-center leading-tight transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-900/30 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">
-                        <i class="fa-solid fa-server text-sm"></i><span class="leading-tight">Firebase<br>伺服器</span><span class="text-[8px] font-bold px-1 py-px rounded-full bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300">快速</span>
-                    </span>
-                </label>
-                </div>
-            </div>
-            <p class="text-[10px] text-slate-400 leading-relaxed">選好後按下方〔儲存位置設定〕才會生效。「不保存」只留在目前畫面，關閉或重新整理就清除；「Google 雲端」要先登入，存在你的雲端硬碟隱藏資料夾；「Firebase 伺服器」使用家庭共用的伺服器資料庫（目前僅供選擇）。</p>
-
-                                <button data-action="storage-save" class="w-full py-2.5 rounded-xl theme-bg-primary text-white text-xs font-bold soft-shadow-sm hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-floppy-disk"></i> 儲存位置設定
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- 3. 圖卡三：資料管理 (預設收合) -->
                 <div id="cardData" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all">
                     <button data-accordion-trigger="data" aria-expanded="false" aria-controls="contentData" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
@@ -536,26 +440,6 @@ export const settingsPanelTemplate = `
                         <div class="acc-inner">
                             <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-4">
 
-                                <!-- API 資料更新：重新取得 Google 授權、重新讀取雲端設定與 Firebase、重新載入日曆 -->
-                                <div class="space-y-2">
-                                    <div class="flex items-center gap-2.5">
-                                        <i class="fa-solid fa-plug-circle-bolt theme-text-primary text-lg"></i>
-                                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">API 資料更新</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-400 leading-relaxed">雲端硬碟的 default（預設參數）不能被使用者改寫，只有按「API 資料更新」才會用伺服器 Firestore 的 default 覆蓋進去；你自己的修改一律存在 settings。新使用者貼好伺服器 firebaseConfig 後按一次，就會載入預設參數。改到預設時，按「還原預設參數」可直接讀取雲端硬碟的 default。</p>
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <button id="apiRefreshBtn" data-action="api-refresh" data-backup-btn class="py-2.5 px-1 rounded-xl theme-bg-light theme-text-primary border border-slate-200 dark:border-slate-600 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
-                                            <i data-icon class="fa-solid fa-rotate"></i>
-                                            <span data-label>API 資料更新</span>
-                                        </button>
-                                        <button data-action="restore-defaults" data-backup-btn class="py-2.5 px-1 rounded-xl bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
-                                            <i class="fa-solid fa-rotate-left theme-text-primary"></i>
-                                            <span>還原預設參數</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <hr class="border-slate-100 dark:border-slate-700/60">
 
                                 <!-- Google 雲端硬碟：只含系統設定 + 兩組 firebaseConfig -->
                                 <div class="space-y-2">
@@ -597,59 +481,6 @@ export const settingsPanelTemplate = `
                                 </button>
                                     </div>
                                 </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 管理員 (預設收合、預設上鎖)：要先登入 Google 帳號並輸入密碼才能解鎖；目前只有「最新提醒」，僅樣式、尚未接上功能 -->
-                <div id="cardAdmin" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all">
-                    <button data-accordion-trigger="admin" aria-expanded="false" aria-controls="contentAdmin" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl theme-bg-light theme-text-primary flex items-center justify-center text-base font-bold shrink-0">
-                                <i class="fa-solid fa-user-gear"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">管理員</h3>
-                                <p class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">管理員專用功能</p>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 acc-arrow"></i>
-                    </button>
-                    <div id="contentAdmin" class="acc-body" data-accordion-body="admin">
-                        <div class="acc-inner">
-                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-3">
-
-                                <!-- 上鎖畫面：未解鎖時只顯示這個；需先登入 Google 帳號，再按〔驗證〕輸入密碼 -->
-                                <div id="adminLocked" class="py-3 text-center space-y-2.5">
-                                    <div class="w-12 h-12 rounded-2xl theme-bg-light theme-text-primary flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-lock"></i></div>
-                                    <p class="text-xs font-bold text-slate-700 dark:text-slate-200">管理員功能已上鎖</p>
-                                    <p id="adminLockHint" class="text-[10px] text-slate-400 leading-relaxed">需先登入 Google 帳號，再輸入管理員密碼才能使用。</p>
-                                    <button id="adminVerifyBtn" data-action="admin-open-verify" class="px-6 py-2.5 rounded-xl theme-bg-primary text-white text-xs font-bold soft-shadow-sm hover:opacity-90 active:scale-95 transition-all inline-flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100">
-                                        <i class="fa-solid fa-key"></i> 驗證
-                                    </button>
-                                </div>
-
-                                <!-- 解鎖後的提示列 -->
-                                <div id="adminUnlockedBar" class="hidden">
-                                    <div class="flex items-center justify-between text-[10px] font-bold">
-                                        <span class="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-lock-open"></i> 已解鎖</span>
-                                        <button data-action="admin-lock" class="text-slate-400 hover:text-slate-600 underline">重新上鎖</button>
-                                    </div>
-                                </div>
-
-                                <!-- 解鎖後的功能入口：點「最新提醒」會從右側滑出編輯視窗（components/admin-reminder.js） -->
-                                <button id="adminContent" data-action="open-admin-reminder" class="hidden w-full p-3 bg-slate-50 dark:bg-slate-700/30 rounded-xl border border-slate-200/80 dark:border-slate-700 items-center justify-between gap-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">
-                                    <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-bell text-xs text-orange-500"></i>
-                                        <span>最新提醒</span>
-                                    </span>
-                                    <span class="flex items-center gap-2">
-                                        <span class="text-[10px] font-bold text-slate-400">編輯</span>
-                                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-                                    </span>
-                                </button>
 
                             </div>
                         </div>

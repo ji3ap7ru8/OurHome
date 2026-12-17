@@ -28,7 +28,6 @@ export const state = {
   lineRelayUrl: "", // 系統設定 LINE Bot 的中繼站 URL（Google Apps Script 網頁應用程式網址）；隨系統設定存雲端
   lineBotToken: "", // 系統設定 LINE Bot 的 Bot Token（Channel access token）；登入後隨系統設定存 Google 雲端硬碟，登出即清除
   lineBotIds: [], // 系統設定 LINE Bot 的接收對象清單 [{ id, name, userId }]，數量不限；登入後隨系統設定存 Google 雲端硬碟
-  adminUnlocked: false, // 管理員功能是否已解鎖：只存記憶體；登出、關閉設定視窗就重新上鎖
   overlay: { sheet: null, settings: null, apps: null, admin: null }, // sheet: 'notification' | 'login' | null；settings: 'all' | 'personal' | 'status' | null
 };
 

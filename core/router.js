@@ -63,7 +63,7 @@ function updateBanner() {
   const outlet = document.getElementById("viewOutlet");
   outlet?.querySelector("[data-cloud-banner]")?.remove();
   // 我的筆記 / 記帳本（storageKey）：只有在「設定 → 儲存位置」選了 Firebase 私人端才需要這個提醒
-  const target = active?.storageKey ? null : active?.storage;
+  const target = active?.storageKey ? (state.storage[active.storageKey] === "server" ? "server" : null) : active?.storage;
   if (!target || !outlet) return;
   const c = state.cloud;
   if (c[target] === "ok") return;

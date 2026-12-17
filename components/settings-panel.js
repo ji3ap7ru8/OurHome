@@ -9,8 +9,6 @@ import { isEnabled } from "../core/apps-model.js";
 import { updateDockShortcut, setDockVisible } from "./dock.js";
 import { mountLobbySettings } from "./lobby-settings.js";
 import { setNickname, effectiveNickname } from "../core/nickname.js";
-import { openAdminVerify } from "../core/overlay.js";
-import { lockAdmin } from "../core/admin.js";
 import { showToast } from "../core/toast.js";
 import { mountLineBotIds } from "./line-bot-ids.js";
 import { setAutoLogin } from "../core/autologin.js";
@@ -24,8 +22,6 @@ export function mountSettingsPanel(mountEl) {
   mountLobbySettings();
 
   registerActions({
-    "admin-open-verify": () => (state.isLoggedIn ? openAdminVerify() : showToast("請先登入 Google 帳號才能使用管理員功能")),
-    "admin-lock": () => lockAdmin(),
     "shortcut-pick": (el) => openShortcutPicker(Number(el.dataset.index)),
     "nickname-reset": () => { setNickname(""); renderNickname(true); }, // 回到預設：Google 帳號名稱
   });
@@ -47,13 +43,10 @@ export function mountSettingsPanel(mountEl) {
   on("auth:change", renderAuth);
   on("auth:change", renderAutoLogin);
   on("autologin:change", renderAutoLogin);
-  on("auth:change", paintAdmin);
-  on("admin:change", paintAdmin);
   on("nickname:change", () => renderNickname(false));
   on("dock:change", () => { renderShortcutSlots(); refreshShortcutPicker(); });
   on("apps:change", renderShortcutSlots); // 管理應用：停用的應用不能選
 
-  paintAdmin();
   renderAutoLogin();
   renderAuth({ isLoggedIn: state.isLoggedIn });
   renderNickname(true);
@@ -69,7 +62,6 @@ function renderOpenState(mode) {
   
 
   if (!mode) {
-    lockAdmin(); // 關閉設定視窗 → 管理員功能重新上鎖
     page.classList.remove("translate-x-0");
     page.classList.add("translate-x-full");
     return;
@@ -77,10 +69,8 @@ function renderOpenState(mode) {
 
   const cardStatus = $("cardStatus");
   const cardPersonal = $("cardPersonal");
-  const cardStorage = $("cardStorage");
   const cardData = $("cardData");
   const cardBackup = $("cardBackup");
-  const cardAdmin = $("cardAdmin");
   const cardLobby = [$("cardLobbyShow"), $("cardLobbyOrder")];
   const privacy = $("privacyNotice");
   const headerTitle = $("settingsHeaderTitle");
@@ -101,20 +91,18 @@ function renderOpenState(mode) {
 
   if (mode === "personal") {
     setHeader("大廳設定", "fa-solid fa-palette");
-    show(cardStatus, false); show(cardStorage, false); show(cardData, false); show(cardBackup, false); show(cardAdmin, false); show(privacy, false); show(cardPersonal, false); cardLobby.forEach((c) => c && show(c, true)); // 大廳設定：顯示管理 + 大廳排序
+    show(cardStatus, false); show(cardData, false); show(cardBackup, false); show(privacy, false); show(cardPersonal, false); cardLobby.forEach((c) => c && show(c, true)); // 大廳設定：顯示管理 + 大廳排序
   } else if (mode === "status") {
     setHeader("網頁狀態", "fa-solid fa-server");
-    show(cardStatus, true); show(privacy, true); show(cardPersonal, false); show(cardStorage, false); show(cardData, false); show(cardBackup, false); show(cardAdmin, false);
+    show(cardStatus, true); show(privacy, true); show(cardPersonal, false); show(cardData, false); show(cardBackup, false); 
     cardLobby.forEach((c) => c && show(c, false));
   } else {
     setHeader("系統設定", "fa-solid fa-gear");
-    show(cardStatus, true); show(privacy, true); show(cardPersonal, true); show(cardStorage, true); show(cardData, true); show(cardBackup, true); show(cardAdmin, true);
+    show(cardStatus, true); show(privacy, true); show(cardPersonal, true); show(cardData, true); show(cardBackup, true); 
     cardLobby.forEach((c) => c && show(c, false));
     setCard("personal", false);
-    setCard("storage", false);
     setCard("data", false);
     setCard("backup", false);
-    setCard("admin", false);
   }
 
   page.classList.remove("translate-x-full");
@@ -122,21 +110,6 @@ function renderOpenState(mode) {
 }
 
 /* ---------- 管理員卡片：上鎖 / 解鎖 ---------- */
-function paintAdmin() {
-  const unlocked = !!state.adminUnlocked && state.isLoggedIn;
-  $("adminLocked")?.classList.toggle("hidden", unlocked);
-  const entry = $("adminContent");
-  if (entry) { entry.classList.toggle("hidden", !unlocked); entry.classList.toggle("flex", unlocked); }
-  $("adminUnlockedBar")?.classList.toggle("hidden", !unlocked);
-  const btn = $("adminVerifyBtn");
-  if (btn) btn.disabled = !state.isLoggedIn;
-  const hint = $("adminLockHint");
-  if (hint) {
-    hint.textContent = state.isLoggedIn ? "請按〔驗證〕並輸入管理員密碼才能使用。" : "未登入 Google 帳號，禁止使用。請先登入帳號，再輸入管理員密碼。";
-    hint.className = "text-[10px] leading-relaxed " + (state.isLoggedIn ? "text-slate-400" : "text-rose-500 font-bold");
-  }
-}
-
 /* ---------- 暱稱 ---------- */
 // 輸入框顯示「目前生效的暱稱」；沒自訂時就是 Google 帳號名稱。正在輸入時不覆寫，避免游標跳掉。
 function renderNickname(force) {

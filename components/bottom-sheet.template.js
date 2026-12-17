@@ -49,23 +49,5 @@ export const bottomSheetTemplate = `
                 </button>
             </div>
 
-            <!-- 內容區塊 3: 管理員驗證（輸入密碼才能解鎖管理員功能） -->
-            <div id="sheetContentAdmin" class="flex-1 flex flex-col justify-center items-center px-6 py-8 space-y-5 hidden">
-                <div class="text-center space-y-2">
-                    <div class="w-14 h-14 rounded-3xl theme-bg-light theme-text-primary flex items-center justify-center text-2xl mx-auto mb-2 soft-shadow-sm">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">管理員驗證</h3>
-                    <p class="text-xs text-slate-400 dark:text-slate-400">請輸入管理員密碼以解鎖管理員功能</p>
-                </div>
-                <div class="w-full max-w-xs space-y-2">
-                    <input id="adminPasswordInput" type="text" data-mask="on" data-lpignore="true" data-1p-ignore data-form-type="other" name="x-admin-pass" autocomplete="off" placeholder="管理員密碼" class="w-full px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 text-center tracking-widest focus:outline-none focus:border-orange-500">
-                    <p id="adminPasswordError" class="hidden text-[11px] font-bold text-rose-600 text-center"></p>
-                </div>
-                <button data-action="admin-verify" class="w-full max-w-xs py-3.5 px-4 theme-bg-primary text-white rounded-2xl font-bold text-xs soft-shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-unlock"></i>
-                    <span>驗證</span>
-                </button>
-            </div>
         </div>
 `;

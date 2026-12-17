@@ -16,7 +16,7 @@ let dismissed = "";
 
 // 依「系統設定 > 儲存位置 > 記帳本」的設定顯示對應說明（邏輯同「我的筆記」）
 const STORE_NOTE = {
-  none: { icon: "fa-user-secret", cls: "warn", text: "目前儲存位置為「不保存」，只會暫存資料，重整網頁將會清除。（可到 設定 > 儲存位置 變更）" },
+  none: { icon: "fa-user-secret", cls: "warn", text: "訪客模式只會暫存資料，重整網頁將會清除；登入後自動儲存。" },
   google: { icon: "fa-brands fa-google-drive", cls: "info", text: "新增帳目將儲存至個人雲端硬碟中，資料如過大將佔用個人雲端空間需注意。" },
   server: { icon: "fa-server", cls: "ok", text: "新增帳目將儲存至伺服器中，依使用者帳號分區存放。" },
 };
