@@ -51,24 +51,6 @@ export function openCalendarId() {
   emit("overlay:change", { ...state.overlay });
 }
 
-// 生活圖卡頁的 ︙ 生活圖卡管理視窗（右側滑出，和系統設定互斥；關閉沿用 closeAppsOptions）
-export function openCardsOptions() {
-  state.overlay.sheet = null;
-  state.overlay.settings = null;
-  state.overlay.apps = "cards";
-  syncBackdrop();
-  emit("overlay:change", { ...state.overlay });
-}
-
-// 菜單頁的 ︙ 菜單管理視窗（右側滑出，和系統設定互斥；關閉沿用 closeAppsOptions）
-export function openMenuOptions() {
-  state.overlay.sheet = null;
-  state.overlay.settings = null;
-  state.overlay.apps = "menu";
-  syncBackdrop();
-  emit("overlay:change", { ...state.overlay });
-}
-
 // 換誰洗碗頁的 ︙ 換誰洗碗設定視窗（右側滑出，和系統設定互斥；關閉沿用 closeAppsOptions）
 export function openBowlOptions() {
   state.overlay.sheet = null;

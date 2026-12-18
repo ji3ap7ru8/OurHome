@@ -5,7 +5,7 @@
 import { state, emit } from "./store.js";
 import { orderedApps, defaultApps } from "./apps-model.js";
 
-const commit = (extra) => emit("lobby:change", { shown: [...state.lobby.shown], order: [...state.lobby.order], mode: { ...state.lobby.mode }, cards: [...state.lobby.cards], menus: [...state.lobby.menus], quick: [...state.lobby.quick], ...extra });
+const commit = (extra) => emit("lobby:change", { shown: [...state.lobby.shown], order: [...state.lobby.order], mode: { ...state.lobby.mode }, quick: [...state.lobby.quick], ...extra });
 
 // 擴充插件：大廳的一個特別區塊，把「擴充插件（外部選單）」集中在一張可左右滑動的圖卡裡。
 // 擴充插件不再各自出現在大廳設定，統一由這一項管理；它預設排在所有服務最後面。
@@ -45,29 +45,6 @@ export const getMode = (id) => {
   if (isCatMode(id, v) || isLedgerMode(id, v)) return v;
   return opts.find((o) => o.value === v)?.value ?? opts[0]?.value ?? null;
 };
-// 生活圖卡：大廳要顯示哪幾張（可多選，空 = 都不顯示）。existing = 目前還存在的圖卡 id（依圖卡順序），已被刪掉的自動剔除
-export const lobbyCards = () => [...state.lobby.cards];
-export function toggleLobbyCard(id, existing) {
-  if (!existing.includes(id)) return false;
-  const on = new Set(state.lobby.cards.filter((x) => existing.includes(x)));
-  on.has(id) ? on.delete(id) : on.add(id);
-  state.lobby.cards = existing.filter((x) => on.has(x));
-  commit();
-  return true;
-}
-
-// 菜單：第一個選項「全部」（單選，空陣列 = 全部）；其餘是已新增的菜單名稱（可複選）。全部勾選或全部取消 = 回到「全部」
-export const lobbyMenus = () => [...state.lobby.menus];
-export const lobbyMenusAll = () => !state.lobby.menus.length;
-export function toggleLobbyMenu(id, existing) {
-  if (id === "all") { if (!state.lobby.menus.length) return false; state.lobby.menus = []; commit(); return true; }
-  if (!existing.includes(id)) return false;
-  const on = new Set(state.lobby.menus.filter((x) => existing.includes(x)));
-  on.has(id) ? on.delete(id) : on.add(id);
-  state.lobby.menus = on.size === existing.length ? [] : existing.filter((x) => on.has(x));
-  commit();
-  return true;
-}
 // 擴充插件：第一個選項「全部」（單選，空陣列 = 全部外部選單）；其餘是每個擴充插件（可複選）。全部勾選或全部取消 = 回到「全部」
 export const lobbyQuick = () => [...state.lobby.quick];
 export const lobbyQuickAll = () => !state.lobby.quick.length;
@@ -93,10 +70,6 @@ export function quickItems() {
 let liveWanted = false;
 export const requestLiveTranslate = (v) => { liveWanted = !!v; };
 export const takeLiveTranslate = () => { const v = liveWanted; liveWanted = false; return v; };
-// 大廳點菜單 → 進入菜單頁後直接打開那一份
-let menuWanted = null;
-export const requestOpenMenu = (id) => { menuWanted = id || null; };
-export const takeOpenMenu = () => { const v = menuWanted; menuWanted = null; return v; };
 
 export function setMode(id, value) {
   if (!validMode(id, value) || getMode(id) === value) return false;
@@ -163,7 +136,7 @@ export function resetLobbyOrder() {
 }
 
 /* ---------- 存取雲端硬碟設定 ---------- */
-export const snapshotLobby = () => ({ shown: [...state.lobby.shown], order: [...state.lobby.order], mode: { ...state.lobby.mode }, cards: [...state.lobby.cards], menus: [...state.lobby.menus], quick: [...state.lobby.quick] });
+export const snapshotLobby = () => ({ shown: [...state.lobby.shown], order: [...state.lobby.order], mode: { ...state.lobby.mode }, quick: [...state.lobby.quick] });
 
 // 套用雲端讀到的設定：欄位一律檢查，不認得的 id 直接略過（舊設定檔沒有 lobby 時不動）
 export function applyLobby(s) {
@@ -193,12 +166,6 @@ export function applyLobby(s) {
     if (validMode(id, v)) mode[id] = v;
   }
   state.lobby.mode = mode;
-  const cards = [];
-  for (const id of Array.isArray(s.cards) ? s.cards : []) if (typeof id === "string" && id && id.length < 200 && !cards.includes(id) && cards.length < 200) cards.push(id); // 圖卡 id 是動態的，這裡只檢查格式
-  state.lobby.cards = cards;
-  const menus = [];
-  for (const id of Array.isArray(s.menus) ? s.menus : []) if (typeof id === "string" && id && id.length < 200 && !menus.includes(id) && menus.length < 200) menus.push(id);
-  state.lobby.menus = menus;
   const quick = [];
   for (const id of Array.isArray(s.quick) ? s.quick : legacy) if (typeof id === "string" && id && id.length < 200 && !quick.includes(id) && quick.length < 200) quick.push(id); // 插件 id 是動態的，這裡只檢查格式
   state.lobby.quick = quick;
@@ -209,8 +176,6 @@ export function resetLobby() {
   state.lobby.shown = [];
   state.lobby.order = [];
   state.lobby.mode = {};
-  state.lobby.cards = [];
-  state.lobby.menus = [];
   state.lobby.quick = [];
   commit();
 }

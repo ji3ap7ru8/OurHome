@@ -8,8 +8,6 @@ import { mountDock } from "../components/dock.js";
 import { mountBottomSheet } from "../components/bottom-sheet.js";
 import { mountSettingsPanel } from "../components/settings-panel.js";
 import { mountCalendarIds } from "../components/calendar-ids.js";
-import { mountCardsOptions } from "../components/cards-options.js";
-import { mountMenuOptions } from "../components/menu-options.js";
 import { mountBowlOptions } from "../components/bowl-options.js";
 import { mountCloudSettings } from "../components/cloud-settings.js";
 import { preloadGoogle } from "./google.js";
@@ -18,7 +16,6 @@ import { autoLogin } from "./auth.js";
 import { ensureGuestNickname } from "./nickname.js";
 import { registerService, initRouter, navigate } from "./router.js";
 import notes from "../services/notes/index.js";
-import cards from "../services/cards/index.js";
 import calendar from "../services/calendar/index.js";
 import translator from "../services/translator/index.js";
 import calculator from "../services/calculator/index.js";
@@ -27,7 +24,6 @@ import stopwatch from "../services/stopwatch/index.js";
 import memo from "../services/memo/index.js";
 import ledger from "../services/ledger/index.js";
 import bowl from "../services/bowl/index.js";
-import menu from "../services/menu/index.js";
 import duty from "../services/duty/index.js";
 import linepush from "../services/linepush/index.js";
 
@@ -44,23 +40,14 @@ export function bootstrap() {
   calMount.id = "calendarIdMount";
   document.getElementById("settingsMount").insertAdjacentElement("afterend", calMount);
   mountCalendarIds(calMount);
-  const cardsMount = document.createElement("div"); // 生活圖卡的 ︙ 生活圖卡管理視窗
-  cardsMount.id = "cardsOptionsMount";
-  calMount.insertAdjacentElement("afterend", cardsMount);
-  mountCardsOptions(cardsMount);
-  const menuMount = document.createElement("div"); // 菜單的 ︙ 菜單管理視窗
-  menuMount.id = "menuOptionsMount";
-  cardsMount.insertAdjacentElement("afterend", menuMount);
-  mountMenuOptions(menuMount);
   const bowlMount = document.createElement("div"); // 換誰洗碗的 ︙ 換誰洗碗設定視窗
   bowlMount.id = "bowlOptionsMount";
-  menuMount.insertAdjacentElement("afterend", bowlMount);
+  calMount.insertAdjacentElement("afterend", bowlMount);
   mountBowlOptions(bowlMount);
   mountCloudSettings();
   preloadGoogle(); // 預載 Google 登入元件，點「登入」時才能立刻彈出視窗
 
   registerService(notes);
-  registerService(cards);
   registerService(calendar);
   registerService(translator);
   registerService(calculator);
@@ -69,7 +56,6 @@ export function bootstrap() {
   registerService(memo);
   registerService(ledger);
   registerService(bowl);
-  registerService(menu);
   registerService(duty);
   registerService(linepush);
   initRouter();

@@ -99,9 +99,3 @@ export function bowlItems(data, now = new Date()) {
   return [card("收碗", rec.clear), card("洗碗", rec.wash)];
 }
 
-/* ---------- 生活圖卡：名稱 + 類型 ---------- */
-export function cardItems(cards, ids) {
-  const pick = new Set(Array.isArray(ids) ? ids : []);
-  return (Array.isArray(cards) ? cards : []).filter((c) => c && pick.has(c.id)).slice(0, MAX_ITEMS)
-    .map((c) => ({ id: c.id, name: c.name || "（未命名）", kind: c.kind || "", iconUrl: c.iconUrl || "" }));
-}

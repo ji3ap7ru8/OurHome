@@ -10,8 +10,6 @@ import { allRepos } from "./repo.js";
 import { parseFirebaseConfig } from "./fbconfig.js";
 import { applySavedTheme, snapshotTheme, resetTheme } from "./theme.js";
 import { snapshotApps, applyApps, resetApps } from "./apps-model.js";
-import { snapshotCards, applyCards, resetCards } from "./cards-model.js";
-import { snapshotMenu, applyMenu, resetMenu } from "./menu-model.js";
 import { snapshotLobby, applyLobby, resetLobby } from "./lobby-model.js";
 import { snapshotCalendarIds, applyCalendarIds, resetCalendarIds } from "./calendar-ids.js";
 import { snapshotLineBotIds, snapshotLineBotToken, snapshotLineRelayUrl, applyLineBotIds, resetLineBotIds } from "./line-bot-ids.js";
@@ -73,7 +71,7 @@ export function friendlyError(e, scope = "") {
 }
 
 /* ---------- 設定快照 / 套用 ---------- */
-const snapshotSettings = () => keepSaved({ theme: snapshotTheme(), shortcuts: [...state.shortcuts], dockVisible: state.dockVisible !== false, apps: snapshotApps(), lobby: snapshotLobby(), cards: snapshotCards(), menu: snapshotMenu(), nickname: state.nickname || "", storage: { ...state.storage }, calendarIds: snapshotCalendarIds(), lineBotToken: snapshotLineBotToken(), lineRelayUrl: snapshotLineRelayUrl(), lineBotIds: snapshotLineBotIds(), autoLogin: snapshotAutoLogin() });
+const snapshotSettings = () => keepSaved({ theme: snapshotTheme(), shortcuts: [...state.shortcuts], dockVisible: state.dockVisible !== false, apps: snapshotApps(), lobby: snapshotLobby(), nickname: state.nickname || "", storage: { ...state.storage }, calendarIds: snapshotCalendarIds(), lineBotToken: snapshotLineBotToken(), lineRelayUrl: snapshotLineRelayUrl(), lineBotIds: snapshotLineBotIds(), autoLogin: snapshotAutoLogin() });
 // 已移除功能的設定值（提示說明、帳密庫、私人端）原樣寫回，不刪除、不改寫
 function keepSaved(next) {
   const old = cfg.settings || {};
@@ -88,7 +86,7 @@ function applySettings(s) {
   try {
     applySavedTheme(s.theme);
     if (typeof s.nickname === "string") { state.nickname = s.nickname.trim().slice(0, 20); emit("nickname:change", state.nickname); }
-    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒已移除
+    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" || id === "生活圖卡" || id === "菜單" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒、生活圖卡、菜單已移除
     const ok = Array.isArray(s.shortcuts) && s.shortcuts.length === 5 &&
       s.shortcuts.every((id) => availableFeatures.some((f) => f.id === id));
     if (ok) { // 舊資料若沒有「大廳」，補在中間（第 3 格），符合「至少一個大廳」規則
@@ -105,8 +103,6 @@ function applySettings(s) {
     applyLineBotIds(s.lineBotIds, s.lineBotToken, s.lineRelayUrl); // LINE Bot：Token 與接收對象（舊設定檔沒有這欄時不動）
     applyCalendarIds(s.calendarIds); // 家庭日曆 ID設定（舊設定檔沒有這欄時不動）
     applyAutoLogin(s.autoLogin); // 自動登入開關（舊設定檔沒有這欄 = 關閉）
-    applyMenu(s.menu); // 菜單：格式大小、排序方式、自訂編號（之後會被伺服器預設值覆蓋；舊設定檔沒有 menu 時不動）
-    applyCards(s.cards); // 生活圖卡：格式大小、排序方式、自訂編號（之後會被伺服器預設值覆蓋；舊設定檔沒有 cards 時不動）
     applyApps(s.apps); // 所有應用頁：排序方式、自訂編號、擴充插件（之後會被伺服器預設值覆蓋；舊設定檔沒有 apps 時不動）
     applyLobby(s.lobby); // 大廳：顯示/隱藏、大廳順序（之後會被伺服器預設值覆蓋；舊設定檔沒有 lobby 時不動；要在 applyApps 之後，才認得插件 id）
   } finally { applying = false; }
@@ -118,12 +114,10 @@ export const isFirebaseConfigured = () => !!cfg.firebaseServer;
 const configForUi = () => ({ server: cfg.firebaseServer });
 
 /* ---------- 伺服器預設值：自動套入 ---------- */
-// 大廳 / 所有應用 / 生活圖卡 / 菜單的設定值不再由使用者設定，改由伺服器 Firestore 的 default/default 文件決定，
+// 大廳 / 所有應用的設定值不再由使用者設定，改由伺服器 Firestore 的 default/default 文件決定，
 // 連上伺服器（登入、立即同步）後自動套入。文件欄位（都是選填，沒填的欄位維持目前的值）：
-//   lobby ：{ shown, order, mode, cards, menus, quick }
+//   lobby ：{ shown, order, mode, quick }
 //   apps  ：{ view, sort, order, disabled, plugins }（頂層的 plugins 也可以，等同 apps.plugins）
-//   cards ：{ view, sort, order }
-//   menu  ：{ view, sort, order }
 // 讀不到（沒有文件、沒有權限、逾時）就略過：沿用雲端硬碟裡上次的值，不影響連線狀態。
 const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 async function applyServerDefaults(conn) {
@@ -135,8 +129,6 @@ async function applyServerDefaults(conn) {
   if (!isPlainObj(d)) return;
   applying = true; // 套入伺服器的值不算使用者改設定，不觸發存檔
   try {
-    if (isPlainObj(d.menu)) applyMenu({ ...snapshotMenu(), ...d.menu });
-    if (isPlainObj(d.cards)) applyCards({ ...snapshotCards(), ...d.cards });
     if (isPlainObj(d.apps) || Array.isArray(d.plugins)) {
       const a = isPlainObj(d.apps) ? d.apps : {};
       const cur = snapshotApps();
@@ -213,7 +205,7 @@ async function connectScope(scope, accessToken, my = session) {
     const conn = await connect(scope, raw, accessToken);
     if (my !== session) { disconnect(conn); return; }
     conns[scope] = conn;
-    if (scope === "server") { await applyServerDefaults(conn); if (my !== session) return; } // 大廳 / 所有應用 / 生活圖卡 / 菜單的設定值：由伺服器預設值自動套入
+    if (scope === "server") { await applyServerDefaults(conn); if (my !== session) return; } // 大廳 / 所有應用的設定值：由伺服器預設值自動套入
     const repos = reposOf(scope);
     const results = await Promise.allSettled(repos.map((r) => (r.choosable ? r.bind(conn, { owner: ownerFor(scope) }) : r.bind(conn))));
     if (my !== session) return;
@@ -279,8 +271,6 @@ export async function afterLogout(onStep = () => {}) {
   driveLoaded = false; fileId = null; cfg = BLANK(); dirty = false;
   resetLineBotIds(); // LINE Bot Token 與接收對象不留在共用手機上
   resetCalendarIds(); // 日曆 ID 不留在共用手機上
-  resetMenu(); // 菜單回到預設
-  resetCards(); // 生活圖卡回到預設
   resetLobby(); // 大廳回到預設（全部關閉、順序跟所有應用相同）
   resetApps(); // 插件網址與自訂編號不留在共用手機上（driveLoaded 已為 false，不會觸發存檔）
   resetTheme(); // 主色調、字體大小、深淺色也回到預設
@@ -354,10 +344,6 @@ on("dock:change", scheduleSettingsSave);
 on("nickname:change", scheduleSettingsSave);
 on("apps:change", scheduleSettingsSave);
 on("lobby:change", scheduleSettingsSave); // 大廳顯示/隱藏與順序（現在只有伺服器預設值會改它，套入時不會觸發存檔）
-on("cards:change", scheduleSettingsSave); // 生活圖卡排序
-on("cards:view", scheduleSettingsSave); // 生活圖卡格式大小
-on("menu:change", scheduleSettingsSave); // 菜單排序
-on("menu:view", scheduleSettingsSave); // 菜單格式大小
 on("apps:view", scheduleSettingsSave); // 格式大小（圖卡/清單、大小、每行數量）
 on("storage:change", scheduleSettingsSave);
 on("autologin:change", scheduleSettingsSave);

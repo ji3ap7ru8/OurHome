@@ -4,12 +4,10 @@
 // 資料規則在 core/lobby-model.js；改動時發出 lobby:change，由 cloud.js 存進雲端設定。
 import { on, state } from "../core/store.js";
 import { registerActions, registerChangeActions } from "../core/actions.js";
-import { cardsApi } from "../services/cards/data.js";
-import { menuApi } from "../services/menu/data.js";
 import { memoApi } from "../services/memo/data.js";
 import { showToast } from "../core/toast.js";
 import { appIcon, fixAppIcons } from "../core/app-icon.js";
-import { lobbyCandidates, lobbyOrdered, isShown, setShown, moveLobby, resetLobbyOrder, modeOptions, getMode, setMode, ledgerParts, ledgerToggle, lobbyCards, toggleLobbyCard, lobbyMenus, lobbyMenusAll, toggleLobbyMenu, lobbyQuick, lobbyQuickAll, toggleLobbyQuick, quickCandidates, QUICK_ID } from "../core/lobby-model.js";
+import { lobbyCandidates, lobbyOrdered, isShown, setShown, moveLobby, resetLobbyOrder, modeOptions, getMode, setMode, ledgerParts, ledgerToggle, lobbyQuick, lobbyQuickAll, toggleLobbyQuick, quickCandidates, QUICK_ID } from "../core/lobby-model.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
@@ -25,8 +23,6 @@ export function mountLobbySettings() {
     "lobby-toggle": (el) => setShown(el.dataset.id, !isShown(el.dataset.id)),
     "lobby-detail": (el) => openDetail(el.dataset.id),
     "lobby-detail-close": () => closeDetail(),
-    "lobby-card-toggle": (el) => { toggleLobbyCard(el.dataset.cardId, cardList.map((c) => c.id)); paintCards(); },
-    "lobby-menu-toggle": (el) => { toggleLobbyMenu(el.dataset.menuId, menuList.map((c) => c.id)); paintMenus(); },
     "lobby-quick-toggle": (el) => { toggleLobbyQuick(el.dataset.quickId, quickCandidates().map((p) => p.id)); paintQuick(); },
     "lobby-ledger-pick": (el) => { setMode("記帳", ledgerToggle(getMode("記帳"), el.dataset.value)); paintLedger(); }, // 記帳本：全部單選、其餘可複選
     "lobby-mode-pick": (el) => { setMode(el.dataset.id, el.dataset.value); closeDetail(); },
@@ -105,35 +101,10 @@ function renderOrder() {
 }
 
 // 點「>」：小視窗選這個服務在大廳要怎麼顯示；沒有選項的服務先顯示「暫時沒有可設定的項目」
-let cardList = []; // 生活圖卡視窗目前讀到的圖卡 [{ id, name }]
-let menuState = "ok"; // 菜單清單讀取狀態：loading / ok / err
-let menuOff = null;
-let menuList = []; // 菜單視窗目前讀到的菜單 [{ id, name }]
-function closeDetail() { document.getElementById("lobbyDetail")?.remove(); cardList = []; menuList = []; menuOff?.(); menuOff = null; }
+function closeDetail() { document.getElementById("lobbyDetail")?.remove(); }
 
 const CHOICE = "w-full flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 px-3 py-2.5 text-left active:scale-[.98] transition";
 const tick = (on) => `<i class="fa-solid ${on ? "fa-circle-check theme-text-primary" : "fa-circle text-slate-300 dark:text-slate-600"} text-sm shrink-0"></i>`;
-
-// 生活圖卡：列出已新增的圖卡名稱，可多選要在大廳顯示哪幾張
-function paintCards() {
-  const body = document.getElementById("lobbyDetailBody");
-  if (!body) return;
-  const on = new Set(lobbyCards());
-  body.innerHTML = cardList.length
-    ? `<p class="text-[10px] text-slate-400">選擇大廳要顯示的圖卡（可多選）</p>
-      <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">${cardList.map((c) => `
-      <button type="button" role="checkbox" aria-checked="${on.has(c.id)}" data-action="lobby-card-toggle" data-card-id="${esc(c.id)}" class="${CHOICE}">
-        <span class="flex-1 min-w-0 text-sm font-bold text-slate-700 dark:text-slate-200 truncate">${esc(c.name || "（未命名）")}</span>${tick(on.has(c.id))}
-      </button>`).join("")}</div>`
-    : '<p class="text-[11px] text-slate-400 text-center py-3">還沒有新增任何圖卡，請先到「生活圖卡」新增。</p>';
-}
-async function loadCards() {
-  const body = document.getElementById("lobbyDetailBody");
-  if (body) body.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-3">讀取圖卡中…</p>';
-  try { cardList = (await cardsApi.list()).map((c) => ({ id: c.id, name: c.name })); }
-  catch { cardList = []; if (document.getElementById("lobbyDetailBody")) document.getElementById("lobbyDetailBody").innerHTML = '<p class="text-[11px] text-slate-400 text-center py-3">讀取圖卡失敗，請確認已登入並連線。</p>'; return; }
-  paintCards();
-}
 
 // 記帳本：全部（單選）/ 本月結餘 / 收入 / 支出（可複選）
 function paintLedger() {
@@ -149,21 +120,6 @@ function paintLedger() {
   }).join("");
 }
 
-// 菜單：列出已新增的菜單名稱，可多選要在大廳顯示哪幾份
-function paintMenus() {
-  const body = document.getElementById("lobbyDetailBody");
-  if (!body) return;
-  const all = lobbyMenusAll();
-  const on = new Set(lobbyMenus());
-  body.innerHTML = `<p class="text-[10px] text-slate-400">大廳要顯示哪些菜單（全部為單選，其他可複選）</p>
-      <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
-      <button type="button" role="radio" aria-checked="${all}" data-action="lobby-menu-toggle" data-menu-id="all" class="${CHOICE}">
-        <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">全部</span>${tick(all)}
-      </button>${menuList.map((c) => `
-      <button type="button" role="checkbox" aria-checked="${!all && on.has(c.id)}" data-action="lobby-menu-toggle" data-menu-id="${esc(c.id)}" class="${CHOICE}">
-        <span class="flex-1 min-w-0 text-sm font-bold text-slate-700 dark:text-slate-200 truncate">${esc(c.name || "（未命名）")}</span>${tick(!all && on.has(c.id))}
-      </button>`).join("")}</div>${menuState === "loading" ? '<p class="text-[11px] text-slate-400 text-center py-1">讀取菜單中…</p>' : menuState === "err" ? '<p class="text-[11px] text-slate-400 text-center py-1">讀取菜單失敗（請確認已登入並連線）。仍可選「全部」。</p>' : menuList.length ? "" : '<p class="text-[11px] text-slate-400 text-center py-1">還沒有新增任何菜單，請先到「菜單」新增。</p>'}`;
-}
 // 擴充插件：「全部」（單選）+ 每個外部選單（擴充插件，可複選）
 function paintQuick() {
   const body = document.getElementById("lobbyDetailBody");
@@ -182,32 +138,19 @@ function paintQuick() {
       </button>`).join("")}</div>${list.length ? "" : '<p class="text-[11px] text-slate-400 text-center py-1">還沒有新增任何外部選單，請先到「所有應用設定 → 擴充插件」新增。</p>'}`;
   fixAppIcons(body);
 }
-async function loadMenus() {
-  menuState = "loading"; menuList = [];
-  paintMenus(); // 「全部」不用等資料，先顯示出來
-  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000)); // 伺服器沒回應時不要一直轉圈
-  try { menuList = (await Promise.race([menuApi.list(), timeout])).map((c) => ({ id: c.id, name: c.name })); menuState = "ok"; }
-  catch {
-    menuList = []; menuState = "err";
-    if (!menuOff) menuOff = menuApi.onChange(() => { if ($("lobbyDetail")) loadMenus(); }); // 連線好了、資料進來時自動重讀
-  }
-  paintMenus();
-}
-
 function openDetail(id) {
   const a = lobbyOrdered().find((x) => x.id === id);
   if (!a) return;
   closeDetail();
   const opts = modeOptions(id);
   const cur = getMode(id);
-  const isCards = id === "生活圖卡";
   const choices = (list) => '<p class="text-[10px] text-slate-400">大廳要顯示哪些內容</p>' + list.map((o) => `
       <button type="button" data-action="lobby-mode-pick" data-id="${esc(id)}" data-value="${esc(o.value)}" class="${CHOICE}">
         <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">${esc(o.label)}</span>${tick(o.value === cur)}
       </button>`).join("");
   const body = opts.length
     ? choices(opts)
-    : isCards || id === "菜單" || id === QUICK_ID ? "" : '<p class="text-[11px] text-slate-400 text-center py-3">這個服務暫時沒有可設定的項目。</p>';
+    : id === QUICK_ID ? "" : '<p class="text-[11px] text-slate-400 text-center py-3">這個服務暫時沒有可設定的項目。</p>';
   const box = document.createElement("div");
   box.id = "lobbyDetail";
   box.className = MODAL;
@@ -225,8 +168,6 @@ function openDetail(id) {
     </div>`;
   document.body.appendChild(box);
   fixAppIcons(box);
-  if (isCards) loadCards();
-  if (id === "菜單") loadMenus();
   if (id === QUICK_ID) paintQuick();
   if (id === "記帳") paintLedger();
   if (id === "個人記事本") loadMemoChoices(opts, choices); // 補上目前有的每個分類

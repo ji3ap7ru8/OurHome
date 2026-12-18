@@ -1,25 +1,23 @@
 // 大廳：歡迎頁 + 「已選擇要顯示」的服務簡略資訊。
 //   - 哪些服務、什麼順序、各自顯示什麼：由伺服器預設值（Firestore default/default 的 lobby，連線後自動套入）決定，資料規則在 core/lobby-model.js
-//   - 每個服務只佔一個區塊、一行可水平滑動的小卡；點區塊標題會進入該服務。小卡只有「生活圖卡」可以點：直接打開那一張圖卡，其餘服務的小卡只顯示資訊
-//   - 目前有簡略資訊的服務：家庭公告、家庭日曆、換誰洗碗、生活圖卡、碼表、計時器、計算機（精簡版）等（其餘服務暫時不顯示）
+//   - 每個服務只佔一個區塊、一行可水平滑動的小卡；點區塊標題會進入該服務。小卡只顯示資訊
+//   - 目前有簡略資訊的服務：家庭公告、家庭日曆、換誰洗碗、碼表、計時器、計算機（精簡版）等（其餘服務暫時不顯示）
 //   - 計時器：大廳可加時間（1/3/5/10/15/30 分，連點累加）、開始 / 暫停 / 清除，和計時器頁共用同一個計時器；倒數時小卡外框是倒數進度環（越來越短），最後 10 秒開始繞圈
 //   - 碼表：大廳只有 開始 / 暫停 / 清除，和碼表頁共用同一個計時器（services/stopwatch/shared.js），碼表頁在跑的時候大廳也會一起跑秒
 //   - 各服務要挑哪幾筆、整理成什麼欄位：core/lobby-feed.js（可用 Node 測試）
 import { state, on } from "../core/store.js";
 import { showToast } from "../core/toast.js";
 import { micErrMsg, ensureMic } from "../core/mic.js";
-import { lobbyOrdered, getMode, modeLabelOf, lobbyCards, lobbyMenus, lobbyMenusAll, lobbyQuick, lobbyQuickAll, quickItems, QUICK_ID, ledgerParts } from "../core/lobby-model.js";
+import { lobbyOrdered, getMode, modeLabelOf, lobbyQuick, lobbyQuickAll, quickItems, QUICK_ID, ledgerParts } from "../core/lobby-model.js";
 import { openBrowserWindow } from "../core/browser-window.js";
 import { newState as newCalc, press as pressCalc, exprText, preview as calcPreview, fmt as calcFmt } from "../services/calculator/engine.js";
 import { appIcon, fixAppIcons } from "../core/app-icon.js";
-import { noteItems, memoItems, calendarItems, calendarFetchRange, CAL_EMPTY, bowlItems, cardItems } from "../core/lobby-feed.js";
+import { noteItems, memoItems, calendarItems, calendarFetchRange, CAL_EMPTY, bowlItems } from "../core/lobby-feed.js";
 import { notesApi, PALETTE as NOTE_PALETTE } from "../services/notes/data.js";
 import { calendarApi, COLOR_MAP, DEFAULT_COLOR } from "../services/calendar/data.js";
 import { gcalApi } from "../core/gcal.js";
 import { memoApi, catStyle } from "../services/memo/data.js";
 import { bowlApi } from "../services/bowl/data.js";
-import { menuApi } from "../services/menu/data.js";
-import { cardsApi, KINDS } from "../services/cards/data.js";
 import { ledgerApi } from "../services/ledger/data.js";
 import { summarize, monthKey } from "../services/ledger/engine.js";
 import { translatorApi } from "../services/translator/data.js";
@@ -36,7 +34,7 @@ const GCAL_PALETTE = ["#039BE5", "#33B679", "#8E24AA", "#F4511E", "#F6BF26", "#3
 
 const CHIP = "shrink-0 snap-start w-40 min-h-[3.5rem] rounded-xl px-3 py-2 text-left border";
 const PLAIN = `${CHIP} bg-white/60 dark:bg-slate-800/60 border-white/70 dark:border-slate-700/70`;
-const BIG = "shrink-0 snap-start w-56 min-h-[4.5rem] rounded-2xl px-3.5 py-3 text-left border-2 border-dashed border-slate-300 dark:border-slate-500 bg-white/60 dark:bg-slate-800/60"; // 生活圖卡：大一點的小卡
+const BIG = "shrink-0 snap-start w-56 min-h-[4.5rem] rounded-2xl px-3.5 py-3 text-left border-2 border-dashed border-slate-300 dark:border-slate-500 bg-white/60 dark:bg-slate-800/60"; // 大一點的小卡
 const nav = (id) => `data-action="nav" data-feature="${esc(id)}"`;
 const msg = (t) => `<p class="shrink-0 w-full text-xs font-semibold text-slate-400 dark:text-slate-500 py-3">${esc(t)}</p>`;
 
@@ -153,26 +151,6 @@ const SECTIONS = {
       return `<div class="${box} flex items-stretch gap-2">${cell(items[0])}<span class="w-px bg-slate-200 dark:bg-slate-700 my-1"></span>${cell(items[1])}</div>`;
     },
   },
-  菜單: {
-    login: true,
-    load: () => menuApi.list(),
-    build(raw, id) {
-      const pick = new Set(lobbyMenus());
-      const all = Array.isArray(raw) ? raw : [];
-      let items = all.filter((m) => lobbyMenusAll() || pick.has(m.id)); // 沒有勾選特定菜單 = 全部
-      if (!items.length && all.length) items = all; // 以前選的菜單已不存在 → 當作「全部」
-      if (!items.length) return msg(lobbyMenusAll() ? "還沒有新增任何菜單，請先到「菜單」新增" : "選擇的菜單已不存在，請重新選擇");
-      return items.map((m) => {
-        const fb = "fa-solid fa-bowl-food text-sm theme-text-primary";
-        const u = safeImg(m.iconUrl);
-        const icon = u ? `<img data-icon data-fb="${esc(fb)}" src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-contain">` : `<i class="${fb}"></i>`;
-        return `<button type="button" ${nav(id)} data-open-menu="${esc(m.id)}" class="${BIG} flex items-center gap-3 active:scale-95 transition">
-          <span class="w-12 h-12 rounded-xl theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${icon}</span>
-          <span class="min-w-0 text-base font-black text-slate-800 dark:text-slate-100 truncate">${esc(m.name)}</span>
-        </button>`;
-      }).join("");
-    },
-  },
   翻譯機: {
     // 大廳的翻譯機：依伺服器預設值（lobby.mode）選的方式顯示。中翻英 / 英翻中 = 直接在大廳輸入、翻譯；即時翻譯 = 一鍵進入翻譯機並開啟即時翻譯
     load: async () => null,
@@ -241,24 +219,6 @@ const SECTIONS = {
         <button type="button" data-action="lob-sw" data-op="toggle" class="h-11 px-4 rounded-full theme-bg-primary text-white font-black text-base shrink-0 active:scale-95 transition"><i class="fa-solid ${run ? "fa-pause" : "fa-play"} mr-1"></i>${run ? "暫停" : sw.status === "paused" ? "繼續" : "開始"}</button>
         <button type="button" data-action="lob-sw" data-op="reset" ${idle ? "disabled" : ""} class="h-11 px-4 rounded-full font-black text-base shrink-0 active:scale-95 transition ${idle ? "bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-100"}">清除</button>
       </div>`;
-    },
-  },
-  生活圖卡: {
-    login: true,
-    load: () => cardsApi.list(),
-    build(raw, id) {
-      if (!lobbyCards().length) return msg("目前沒有要顯示的圖卡");
-      const items = cardItems(raw, lobbyCards());
-      if (!items.length) return msg("選擇的圖卡已不存在，請重新選擇");
-      return items.map((k) => {
-        const fb = `fa-solid ${KINDS[k.kind]?.icon || "fa-image"} text-sm theme-text-primary`;
-        const u = safeImg(k.iconUrl);
-        const icon = u ? `<img data-icon data-fb="${esc(fb)}" src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-contain">` : `<i class="${fb}"></i>`;
-        return `<button type="button" ${nav(id)} data-open-card="${esc(k.id)}" class="${BIG} flex items-center gap-3 active:scale-95 transition">
-          <span class="w-12 h-12 rounded-xl theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${icon}</span>
-          <span class="min-w-0"><span class="block text-base font-black text-slate-800 dark:text-slate-100 truncate">${esc(k.name)}</span><span class="block text-xs font-semibold text-slate-400 truncate">${esc(k.kind)}</span></span>
-        </button>`;
-      }).join("");
     },
   },
 };
@@ -385,12 +345,12 @@ let raw = {};      // 這次進大廳讀回來的原始資料（伺服器預設�
 let seq = 0;       // 每次重畫 +1：舊的非同步結果不會蓋掉新畫面
 let wired = false;
 
-const modeLabel = (a) => (a.id === QUICK_ID ? (lobbyQuickAll() ? "全部" : `已選 ${lobbyQuick().length} 個`) : a.id === "生活圖卡" ? `已選 ${lobbyCards().length} 張` : a.id === "菜單" ? (lobbyMenusAll() ? "全部" : `已選 ${lobbyMenus().length} 份`) : modeLabelOf(a.id));
+const modeLabel = (a) => (a.id === QUICK_ID ? (lobbyQuickAll() ? "全部" : `已選 ${lobbyQuick().length} 個`) : modeLabelOf(a.id));
 
 function shell(a) {
-  // 除了「生活圖卡」（小卡直接打開那張圖卡），其餘服務點區塊任何地方都跳到該服務頁
+  // 除了翻譯機、碼表、計時器、計算機（區塊內有操作），其餘服務點區塊任何地方都跳到該服務頁
   const goto = a.id === QUICK_ID ? "應用程式" : a.id; // 擴充插件沒有自己的頁面，標題點了去「所有應用」
-  const whole = a.id === QUICK_ID || a.id === "生活圖卡" || a.id === "菜單" || a.id === "翻譯機" || a.id === "碼表" || a.id === "計時器" || a.id === "計算機" ? "" : `${nav(a.id)} role="link" tabindex="-1"`;
+  const whole = a.id === QUICK_ID || a.id === "翻譯機" || a.id === "碼表" || a.id === "計時器" || a.id === "計算機" ? "" : `${nav(a.id)} role="link" tabindex="-1"`;
   return `<section id="lobbySec-${esc(a.id)}" ${whole} class="glass-card rounded-3xl ${a.id === QUICK_ID ? "py-2" : "py-3"}${whole ? " cursor-pointer" : ""}">
     <button type="button" ${nav(goto)} class="w-full flex items-center gap-2 px-4 text-left">
       <span class="w-7 h-7 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(a, "text-xs")}</span>

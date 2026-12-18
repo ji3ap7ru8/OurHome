@@ -5,8 +5,7 @@ import { renderLobby } from "../components/lobby.js";
 import { renderApps } from "../components/apps.js";
 import { isEnabled } from "./apps-model.js";
 import { showToast } from "./toast.js";
-import { requestOpenCard } from "./cards-model.js";
-import { requestOpenMenu, requestLiveTranslate } from "./lobby-model.js";
+import { requestLiveTranslate } from "./lobby-model.js";
 
 const services = new Map();
 let active = null;
@@ -16,13 +15,9 @@ export const registerService = (svc) => services.set(svc.id, svc);
 export function initRouter() {
   registerActions({
     nav: (el) => {
-      requestOpenCard(el.dataset.openCard); // 大廳的圖卡小卡：進入生活圖卡後直接打開那一張（其他按鈕沒有 data-open-card）
       requestLiveTranslate(el.dataset.live === "1"); // 大廳的「即時翻譯」：進入翻譯機後自動開啟
-      requestOpenMenu(el.dataset.openMenu); // 大廳的菜單小卡：進入菜單後直接放大那一份
       navigate(el.dataset.feature);
-      requestOpenMenu(null);
       requestLiveTranslate(false);
-      requestOpenCard(null); // 沒進得去（例如訪客被鎖住）就不要留到下次
     },
   });
   on("auth:change", () => navigate(state.route)); // 登入/登出後重新判斷是否鎖定
@@ -43,7 +38,7 @@ export function navigate(id = "大廳") {
   active = null;
   outlet.innerHTML = "";
   state.route = id;
-  document.getElementById("appContainer")?.setAttribute("data-view", id === "應用程式" ? "apps" : id === "家庭公告" ? "notes" : id === "家庭日曆" ? "calendar" : id === "生活圖卡" ? "cards" : id === "菜單" ? "menu" : id === "翻譯機" ? "translator" : id === "換誰洗碗" ? "bowl" : id === "個人記事本" ? "memo" : id === "記帳" ? "ledger" : id === "碼表" ? "stopwatch" : id === "計時器" ? "timer" : id === "計算機" ? "calculator" : id === "LINE推播" ? "linepush" : "");
+  document.getElementById("appContainer")?.setAttribute("data-view", id === "應用程式" ? "apps" : id === "家庭公告" ? "notes" : id === "家庭日曆" ? "calendar" : id === "翻譯機" ? "translator" : id === "換誰洗碗" ? "bowl" : id === "個人記事本" ? "memo" : id === "記帳" ? "ledger" : id === "碼表" ? "stopwatch" : id === "計時器" ? "timer" : id === "計算機" ? "calculator" : id === "LINE推播" ? "linepush" : "");
   emit("route:change", id);
 
   const svc = services.get(id);

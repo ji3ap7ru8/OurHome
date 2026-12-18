@@ -15,20 +15,11 @@ export const headerTemplate = `
                 <!-- 家庭公告頁專用：左側標題（固定配色，不受主題影響；其他頁隱藏） -->
                 <h2 id="headerNotesTitle" class="hidden items-center gap-2 text-xl font-black tracking-wide" style="color:#451a03"><i class="fa-solid fa-thumbtack" style="color:#d97706"></i> 家庭公告欄</h2>
 
-                <!-- 生活圖卡頁專用：左側標題 + 副標（其他頁隱藏） -->
-                <div id="headerCardsTitle" class="hidden flex-col min-w-0 pr-2">
-                    <h2 class="flex items-center gap-2 text-xl font-black leading-tight text-slate-900 dark:text-slate-100"><i class="fa-solid fa-images theme-text-primary"></i><span>生活圖卡</span></h2>
-                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight">點一下卡片顯示條碼</p>
-                </div>
-
                 <!-- 換誰洗碗頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerBowlTitle" class="hidden items-center gap-2 text-xl font-black leading-tight text-slate-900 dark:text-slate-100"><i class="fa-solid fa-utensils theme-text-primary"></i><span>換誰洗碗</span></h2>
 
                 <!-- 我的筆記頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerMemoTitle" class="hidden items-center gap-2 text-lg shrink-0 font-black leading-tight text-slate-900 dark:text-slate-100"><i class="fa-solid fa-book-open theme-text-primary"></i><span>我的筆記</span></h2>
-
-                <!-- 菜單頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerMenuTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-bowl-food theme-text-primary"></i><span>菜單</span></h2>
 
                 <!-- 翻譯機頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerTranslatorTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-language theme-text-primary"></i><span>翻譯機</span></h2>
@@ -92,22 +83,12 @@ export const headerTemplate = `
                     </button>
 
 
-                    <!-- 菜單頁專用：︙ 菜單管理（新增、編輯、刪除菜單；其他頁隱藏） -->
-                    <button id="headerMenuBtn" data-action="open-menu-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="菜單管理" aria-label="菜單管理">
-                        <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
-                    </button>
-
                     <!-- 家庭公告頁專用：管理（固定橘色；登入後才顯示） -->
                     <button id="headerManageBtn" data-action="notes-manage" class="hidden h-10 px-4 rounded-full items-center gap-1.5 font-black text-sm text-white shadow-md hover:scale-105 active:scale-95 transition-all" style="background:#d97706"><i class="fa-solid fa-gear"></i> 管理</button>
 
 
                     <!-- 家庭日曆頁專用：︙ 日曆設定（顏色跟著主色調；其他頁隱藏） -->
                     <button id="headerIdBtn" data-action="open-calendar-id" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="日曆設定">
-                        <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
-                    </button>
-
-                    <!-- 生活圖卡頁專用：︙ 生活圖卡管理（新增、編輯、刪除圖卡；顏色跟著主色調；其他頁隱藏） -->
-                    <button id="headerCardsBtn" data-action="open-cards-options" class="hidden w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all flex items-center justify-center" title="生活圖卡管理" aria-label="生活圖卡管理">
                         <i class="fa-solid fa-ellipsis-vertical text-lg theme-text-primary"></i>
                     </button>
 

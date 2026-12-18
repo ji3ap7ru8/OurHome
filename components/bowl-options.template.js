@@ -1,4 +1,4 @@
-// 換誰洗碗頁的 ︙ 換誰洗碗設定視窗（右側滑出，版型與生活圖卡設定相同）。
+// 換誰洗碗頁的 ︙ 換誰洗碗設定視窗（右側滑出，版型與日曆設定相同）。
 // 目前只有「成員權限」一張卡片：只能查看可進入的成員名單（由 bowl-options.js 畫在 #bowlMembersBody）；不含使用者帳號區。
 export const bowlOptionsTemplate = `
         <div id="bowlOptionsPage" class="translate-x-full absolute top-0 bottom-0 right-0 w-[91%] bg-[#fcfbf9] dark:bg-slate-900 rounded-l-[36px] z-50 flex flex-col soft-shadow-lg border-l border-slate-200/60 dark:border-slate-800 transition-transform duration-300 ease-out overflow-hidden">
