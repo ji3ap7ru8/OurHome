@@ -36,7 +36,7 @@ core/                       核心：狀態、雲端、資料模型
   gcal.js                   Google Calendar API
   calendar-ids.js / line-bot-ids.js / line-send.js / bowl-emails.js   日曆 ID、LINE Bot、洗碗可進入名單
   nickname.js / avatar.js / autologin.js / storage-note.js / app-icon.js / chips.js /
-  alarm.js / wakelock.js / accordion.js / loading.js / toast.js / viewport.js   其他小工具
+  wakelock.js / accordion.js / loading.js / toast.js / viewport.js   其他小工具
 components/                 UI 元件（*.template.js 是 HTML 模板）
   header / dock / bottom-sheet     頂部列、底欄快捷列、登入視窗
   lobby.js                         大廳畫面
@@ -46,7 +46,7 @@ components/                 UI 元件（*.template.js 是 HTML 模板）
 services/                   服務模組（每個服務一個資料夾，介面見 services/README.md）
   notes/      家庭公告        cards/    生活圖卡      calendar/  家庭日曆
   memo/       我的筆記        bowl/     換誰洗碗      ledger/    記帳本
-  calculator/ translator/ timer/ stopwatch/   計算機、翻譯機、計時器、碼表
+  translator/   翻譯機
 ```
 
 **本機預覽**：ES Modules 不能直接雙擊開啟，請用本機伺服器：`python3 -m http.server 8000`，再開 http://localhost:8000。
@@ -268,10 +268,7 @@ menu  : { view: { mode, size, cols: 2|3 }, sort: "default|name|custom", order: [
 ### 10.3 生活工具（皆訪客可用、不存任何資料）
 - **擴充插件**：每個插件可選「懸浮視窗（無痕）」或「新分頁」。懸浮視窗是站內可拖曳／縮放的 iframe（`core/browser-window.js`），對方網站若禁止被嵌入（Google、LINE、Facebook 等）會空白，需改用新分頁。
 - **大廳「擴充插件」**（內部代號仍是 `快捷服務`，維持舊的雲端設定相容）：擴充插件（外部選單）不再各自出現在大廳，統一由「擴充插件」一項管理：`lobby.shown` 列入 `快捷服務` 才會顯示、`lobby.quick` 指定要包含哪些外部選單（預設全部）；大廳是一張可左右滑動的圖卡，點選單依插件設定開懸浮視窗或新分頁。舊設定裡開啟的插件會自動搬到擴充插件。
-- **大廳「計算機」（精簡版）**：5 欄 × 4 列小鍵盤（數字、四則、%、括號、C、刪除），和計算機頁共用運算引擎；要在伺服器預設值的 `lobby.shown` 列入「計算機」才會顯示。
-- **計算機**：三星式排版、帶外框的圓形按鍵；`( )` 智慧括號、`紀錄`（當次瀏覽）、`科學`（sin/cos/tan/log/ln/√/x²/xʸ/x!/π/e，DEG/RAD 切換）、`折扣`（先輸入原價再按「8折」等）、`分數`（答案能換成分數就顯示分數）；`100 + 10%` 依手機慣用算法得 110。
 - **翻譯機**：繁體中文來源有 10 句內建常用句（英 / 日 / 韓 / 越 / 泰，免網路）；一般翻譯走 Google 翻譯，失敗時提供「用 Google 翻譯開啟」；語音輸入 / 朗讀依瀏覽器支援顯示。
-- **計時器、碼表**：切到其他頁仍繼續，底欄上方會出現小膠囊可一鍵回去；時間到全螢幕響鈴 + 震動；計時中保持螢幕亮著；「取消 / 歸零」需 3 秒內連按兩次。網頁無法保證鎖屏後準時響鈴。
 
 ### 10.4 LINE Bot
 - 設定：系統設定 → 資料管理 → LINE Bot：中繼站 URL、Bot Token、接收對象（名稱 + User ID，數量不限）；屬於預設參數，可由〔API 資料更新〕同步。

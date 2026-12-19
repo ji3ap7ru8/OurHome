@@ -24,9 +24,6 @@ export const headerTemplate = `
                 <!-- 翻譯機頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerTranslatorTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-language theme-text-primary"></i><span>翻譯機</span></h2>
 
-                <!-- 碼表頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerStopwatchTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-stopwatch theme-text-primary"></i><span>碼表</span></h2>
-
                 <!-- LINE推播頁專用：左側標題 + 副標（其他頁隱藏） -->
                 <div id="headerLineTitle" class="hidden items-center gap-3 min-w-0 pr-2">
                     <span id="headerLineIcon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 text-white shadow-sm" style="background:#06c755"><i class="fa-brands fa-line"></i></span>
@@ -37,12 +34,6 @@ export const headerTemplate = `
                         <p id="headerLineSub" class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">製作圖卡，發送 LINE Bot 通知</p>
                     </div>
                 </div>
-
-                <!-- 計算機頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerCalcTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-calculator theme-text-primary"></i><span>計算機</span></h2>
-
-                <!-- 計時器頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerTimerTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-hourglass-half theme-text-primary"></i><span>計時器</span></h2>
 
                 <!-- 記帳本頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerLedgerTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-wallet theme-text-primary"></i><span>記帳本</span></h2>
