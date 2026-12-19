@@ -33,7 +33,7 @@ export async function loginWithGoogle() {
     const { accessToken, profile } = await (auto ? silentSignIn() : signIn());
     closeSheet();
     setLoggedIn(true, profile);
-    // 讀取雲端設定、連線 Firebase 也是會卡的階段：遮罩撐到完成（最多 12 秒，之後在背景繼續，進度看設定頁「網頁狀態」）
+    // 讀取雲端設定、連線 Firebase 也是會卡的階段：遮罩撐到完成（最多 12 秒，之後在背景繼續，進度看設定頁）
     await Promise.race([afterLogin(accessToken), new Promise((r) => setTimeout(r, 12000))]);
     notice?.finish(); // 載入完成後再停留 3 秒消失
   } catch (e) {
@@ -79,8 +79,8 @@ export async function logout() {
   closeSettings();
 }
 
-// 點大廳左上角帳號：已登入 → 網頁狀態；未登入 → 登入視窗
+// 點大廳左上角帳號：已登入 → 系統設定；未登入 → 登入視窗
 export function handleUserHeaderClick() {
-  if (state.isLoggedIn) openSettings("status");
+  if (state.isLoggedIn) openSettings("all");
   else openSheet("login");
 }

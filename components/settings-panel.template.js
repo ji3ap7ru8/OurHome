@@ -26,63 +26,6 @@ export const settingsPanelTemplate = `
                     </div>
                 </div>
 
-                <!-- 1. 圖卡一：網頁狀態（精簡版；有資料來源在同步時，該列與標題都會顯示「同步中…」） -->
-                <div id="cardStatus" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden p-3 space-y-2">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg theme-bg-light theme-text-primary flex items-center justify-center text-xs shrink-0">
-                            <i class="fa-solid fa-server"></i>
-                        </div>
-                        <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100 flex-1">網頁狀態</h3>
-                        <span id="statusSyncBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
-                            <i class="fa-solid fa-arrows-rotate fa-spin text-[9px]"></i>同步中…
-                        </span>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="bg-slate-50 dark:bg-slate-700/40 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-brands fa-google-drive text-amber-500 text-xs w-4 text-center"></i>
-                                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Google 雲端</span>
-                            </div>
-                            <span id="statusGoogleBadge" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                訪客模式
-                            </span>
-                        </div>
-                        <div class="bg-slate-50 dark:bg-slate-700/40 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-server text-orange-500 text-xs w-4 text-center"></i>
-                                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">firebase 伺服器</span>
-                            </div>
-                            <span id="statusFirebaseServerBadge" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                離線
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 自動登入（不登出）：預設關閉；開關值存在 Google 雲端硬碟 -->
-                    <div class="bg-slate-50 dark:bg-slate-700/40 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700 space-y-1">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-right-to-bracket text-sky-500 text-xs w-4 text-center"></i>
-                                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">自動登入（不登出）</span>
-                            </div>
-                            <label class="relative inline-flex items-center gap-1.5 cursor-pointer" title="每次進入網頁自動登入">
-                                <input type="checkbox" id="autoLoginToggle" data-change="auto-login" class="sr-only peer">
-                                <div class="oh-switch"></div><span class="oh-switch-text" aria-hidden="true"></span>
-                            </label>
-                        </div>
-                        <p class="text-[10px] text-slate-400 leading-snug">開啟後，這個瀏覽器每次進入網頁都會自動登入；關閉則每次都要登入。公共場所請保持關閉。需先登入 Google 才能切換，設定會存在雲端硬碟。</p>
-                    </div>
-
-                    <!-- 立即同步：重新讀取 Google 雲端硬碟的設定，並重新連線兩個 Firebase 抓最新資料 -->
-                    <button id="syncNowBtn" data-action="sync-now" class="w-full py-2 rounded-lg theme-bg-primary text-white text-[11px] font-bold soft-shadow-sm hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:pointer-events-none">
-                        <i data-icon class="fa-solid fa-arrows-rotate"></i>
-                        <span data-label>立即同步</span>
-                    </button>
-                </div>
-
                 <!-- 2. 圖卡二：個人化 (預設收合) -->
                 <div id="cardPersonal" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all">
                     <button data-accordion-trigger="personal" aria-expanded="false" aria-controls="contentPersonal" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
@@ -122,28 +65,6 @@ export const settingsPanelTemplate = `
 
                         <hr class="border-slate-100 dark:border-slate-700/60">
 
-                        </div>
-
-                        <!-- 6. 排序下方快捷功能 -->
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <i class="fa-solid fa-sliders text-slate-400 text-sm w-4 text-center"></i>
-                                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">排序下方快捷功能</span>
-                                </div>
-                                <label class="relative inline-flex items-center gap-1.5 cursor-pointer" title="顯示下方快捷功能">
-                                    <input type="checkbox" id="dockVisibleToggle" data-change="dock-visible" checked class="sr-only peer">
-                                    <div class="oh-switch"></div><span class="oh-switch-text" aria-hidden="true"></span>
-                                </label>
-                            </div>
-                            <div class="grid grid-cols-5 gap-1 pt-1 text-center">
-                                <button type="button" data-action="shortcut-pick" data-index="0" id="selectShortcut0" class="shortcut-slot flex flex-col items-center justify-center gap-0.5 py-1.5 bg-slate-100 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 active:scale-95 transition-all"></button>
-                                <button type="button" data-action="shortcut-pick" data-index="1" id="selectShortcut1" class="shortcut-slot flex flex-col items-center justify-center gap-0.5 py-1.5 bg-slate-100 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 active:scale-95 transition-all"></button>
-                                <button type="button" data-action="shortcut-pick" data-index="2" id="selectShortcut2" class="shortcut-slot flex flex-col items-center justify-center gap-0.5 py-1.5 bg-slate-100 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 active:scale-95 transition-all"></button>
-                                <button type="button" data-action="shortcut-pick" data-index="3" id="selectShortcut3" class="shortcut-slot flex flex-col items-center justify-center gap-0.5 py-1.5 bg-slate-100 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 active:scale-95 transition-all"></button>
-                                <button type="button" data-action="shortcut-pick" data-index="4" id="selectShortcut4" class="shortcut-slot flex flex-col items-center justify-center gap-0.5 py-1.5 bg-slate-100 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 active:scale-95 transition-all"></button>
-                            </div>
-                            <p id="shortcutHint" class="text-[10px] text-slate-400 leading-snug">點格子更換功能・5 格至少要保留一個「大廳」。關閉開關後，下方快捷列會隱藏，只能在大廳頁操作（其他頁會留一個「回大廳」小按鈕）。</p>
                         </div>
 
                     </div>
@@ -325,71 +246,6 @@ export const settingsPanelTemplate = `
                     </div>
                 </div>
             </div>
-                </div>
-
-                <!-- 4. 圖卡四：備份還原 (預設收合) -->
-                <div id="cardBackup" class="setting-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 soft-shadow-sm overflow-hidden transition-all">
-                    <button data-accordion-trigger="backup" aria-expanded="false" aria-controls="contentBackup" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl theme-bg-light theme-text-primary flex items-center justify-center text-base font-bold shrink-0">
-                                <i class="fa-solid fa-clock-rotate-left"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">備份還原</h3>
-                                <p class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">雲端硬碟與所有檔案的匯出、匯入</p>
-                            </div>
-                        </div>
-                        <i id="arrowBackup" class="fa-solid fa-chevron-down text-xs text-slate-400 acc-arrow"></i>
-                    </button>
-                    <div id="contentBackup" class="acc-body" data-accordion-body="backup">
-                        <div class="acc-inner">
-                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-4">
-
-
-                                <!-- Google 雲端硬碟：只含系統設定 + 兩組 firebaseConfig -->
-                                <div class="space-y-2">
-                                    <div class="flex items-center gap-2.5">
-                                        <i class="fa-brands fa-google-drive text-amber-500 text-lg"></i>
-                                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Google 雲端硬碟</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-400 leading-relaxed">設定檔平常存在雲端硬碟的隱藏資料夾，看不到檔案。匯出：把裡面的系統設定與 firebaseConfig 下載成 JSON 檔。匯入：選擇這種 JSON 檔，寫回雲端硬碟並重新連線。</p>
-                                    <div class="grid grid-cols-2 gap-2">
-                                <button data-action="drive-export" data-backup-btn class="py-2.5 px-1 rounded-xl bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
-                                    <i class="fa-solid fa-cloud-arrow-up theme-text-primary"></i>
-                                    <span>匯出 Google 雲端硬碟</span>
-                                </button>
-                                <button data-action="drive-import" data-backup-btn class="py-2.5 px-1 rounded-xl bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
-                                    <i class="fa-solid fa-cloud-arrow-down theme-text-primary"></i>
-                                    <span>匯入 Google 雲端硬碟</span>
-                                </button>
-                                    </div>
-                                    <p id="backupDriveHint" class="text-[10px] text-slate-400">需登入 Google 帳號才能使用（未登入時按下會提示）。</p>
-                                </div>
-
-                                <hr class="border-slate-100 dark:border-slate-700/60">
-
-                                <!-- 所有檔：下載 / 還原一份 JSON 備份檔 -->
-                                <div class="space-y-2">
-                                    <div class="flex items-center gap-2.5">
-                                        <i class="fa-solid fa-box-archive text-slate-500 text-lg"></i>
-                                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">所有檔案</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-400 leading-relaxed">下載或還原一份 JSON 備份檔，含系統設定與所有服務資料，請只自己保管。</p>
-                                    <div class="grid grid-cols-2 gap-2">
-                                <button data-action="bundle-export" data-backup-btn class="py-2.5 px-1 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
-                                    <i class="fa-solid fa-box-archive theme-text-primary"></i>
-                                    <span>所有檔匯出</span>
-                                </button>
-                                <button data-action="bundle-import" data-backup-btn class="py-2.5 px-1 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
-                                    <i class="fa-solid fa-box-open theme-text-primary"></i>
-                                    <span>所有檔匯入</span>
-                                </button>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- 登出按鈕 (右側視窗最下方，僅在已登入 Google 帳號時顯示) -->

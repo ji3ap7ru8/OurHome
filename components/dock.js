@@ -6,7 +6,6 @@ import { isEnabled } from "../core/apps-model.js";
 
 const DOCK_ACTIONS = {
   settings: { action: "open-settings", mode: "all" },
-  status: { action: "open-settings", mode: "status" },
   logout: { action: "logout" },
 };
 

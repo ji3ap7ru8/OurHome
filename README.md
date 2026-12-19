@@ -28,7 +28,7 @@ core/                       核心：狀態、雲端、資料模型
   drive-store.js            「儲存位置：Google 雲端」的資料後端（值班表等資料集）
   firebase.js / fbconfig.js Firebase SDK 動態載入、連線；firebaseConfig 解析
   repo.js                   通用資料倉庫：記憶體 / Google 雲端 / Firestore 同一套介面
-  cloud.js                  雲端總管：登入後自動載入設定、連線、儲存位置切換、API 資料更新、資料包匯出入
+  cloud.js                  雲端總管：登入後自動載入設定、連線、儲存位置切換、API 資料更新
   apps-model.js             所有應用：排序、自訂編號、擴充插件（值由伺服器預設值套入）
   cards-model.js            生活圖卡：格式大小、排序（值由伺服器預設值套入）
   lobby-model.js            大廳：顯示的服務、排序、各服務的顯示方式（值由伺服器預設值套入）
@@ -152,15 +152,10 @@ menu  : { view: { mode, size, cols: 2|3 }, sort: "default|name|custom", order: [
 
 右側滑出的設定視窗（`components/settings-panel.js`、`cloud-settings.js`），由上而下：
 
-- **網頁狀態**：Google 雲端、Firebase 伺服器、Firebase 私人端三個連線徽章與〔立即同步〕；**自動登入（不登出）** 開關（值存雲端硬碟）。
 - **個人化**：暱稱、外觀主題（淺色 / 深色 / 跟隨系統）、外觀主色調、字體大小（80%～150%）。
 - 大廳、所有應用、生活圖卡、菜單的設定值不在這裡設定，由伺服器預設值自動套入（見 2.6）。
 - **儲存位置**：見 2.4。
 - **資料管理**：貼上 Google 雲端硬碟 / Firebase（伺服器、私人端）的 firebaseConfig，LINE Bot（中繼站 URL、Bot Token、接收對象的名稱與 User ID，數量不限）。
-- **備份還原**：
-  - 〔API 資料更新〕：讀伺服器 Firestore 的 `default/default`，強制複寫雲端硬碟的 `ourhome-default.json`，並把目前生效的預設參數設成預設值，然後重新同步連線。未登入時只會重新連線私人端。
-  - 〔還原預設參數〕：不連 Firestore，直接用雲端硬碟 default 的值覆蓋自己改過的項目，不寫 default。
-  - 匯出 / 匯入 Google 雲端硬碟設定檔、完整資料包。
 
 **新使用者流程**：登入 → 在資料管理貼上伺服器 firebaseConfig → 儲存並同步 → 按〔API 資料更新〕載入預設參數。
 

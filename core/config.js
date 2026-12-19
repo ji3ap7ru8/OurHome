@@ -10,7 +10,6 @@ export const availableFeatures = [
   { id: "換誰洗碗", name: "換誰洗碗", icon: "fa-solid fa-utensils",       action: "service" },
   { id: "LINE推播", name: "LINE推播", icon: "fa-brands fa-line",          action: "service" },
   { id: "設定",     name: "設定",     icon: "fa-solid fa-gear",           action: "settings" },
-  { id: "網頁狀態", name: "網頁狀態", icon: "fa-solid fa-server",         action: "status" },
   { id: "登出",     name: "登出",     icon: "fa-solid fa-right-from-bracket", action: "logout" },
 ];
 

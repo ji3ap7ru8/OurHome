@@ -38,7 +38,7 @@ function setStatus(key, status, detail = "") {
   emit("cloud:change", { ...state.cloud });
 }
 
-// 手動匯出 / 匯入 / 載入時，讓「網頁狀態」對應的資料來源顯示「同步中…」
+// 匯出 / 載入等操作進行中時，記錄忙碌的資料來源
 const busyCount = {};
 async function withBusy(keys, fn) {
   keys.forEach((k) => { busyCount[k] = (busyCount[k] || 0) + 1; });
@@ -86,7 +86,7 @@ function applySettings(s) {
   try {
     applySavedTheme(s.theme);
     if (typeof s.nickname === "string") { state.nickname = s.nickname.trim().slice(0, 20); emit("nickname:change", state.nickname); }
-    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" || id === "生活圖卡" || id === "菜單" || id === "個人記事本" || id === "記帳" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒、生活圖卡、菜單、我的筆記、記帳本已移除
+    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" || id === "生活圖卡" || id === "菜單" || id === "個人記事本" || id === "記帳" || id === "網頁狀態" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒、生活圖卡、菜單、我的筆記、記帳本、網頁狀態已移除
     const ok = Array.isArray(s.shortcuts) && s.shortcuts.length === 5 &&
       s.shortcuts.every((id) => availableFeatures.some((f) => f.id === id));
     if (ok) { // 舊資料若沒有「大廳」，補在中間（第 3 格），符合「至少一個大廳」規則
@@ -177,15 +177,6 @@ async function applyStorage(my = session) {
     catch (e) { if (my === session) { showToast(`${STORE_LABEL[r.name]}無法連到${want === "google" ? " Google 雲端" : "伺服器"}：${friendlyError(e)}`, 5000) } }
   }
   emit("storage:sync", { ...state.storage });
-}
-
-// 重新讀取 Google 雲端模式的資料（立即同步用）
-async function reloadDriveRepos() {
-  for (const r of choosables()) {
-    if (r.mode() !== "google") continue;
-    try { await r.flush(); await r.bindDrive(createDriveBackend(r.name, { label: STORE_LABEL[r.name], onError: (e) => friendlyError(e) })); }
-    catch (e) { showToast(`${STORE_LABEL[r.name]}重新讀取失敗：${friendlyError(e)}`, 5000); }
-  }
 }
 
 // 設定頁按〔儲存並同步〕：套用使用者選的儲存位置。回傳要顯示的訊息陣列
@@ -425,43 +416,6 @@ async function _pullFromDrive(scopes = ["server"]) {
   } catch (e) { showToast("載入失敗：" + friendlyError(e)); }
 }
 
-// 「網頁狀態」的〔立即同步〕：
-//   已登入：先把還沒存的設定寫回 → 重新讀取雲端硬碟（設定 + 兩組 firebaseConfig）→ 套用 → 重新連線伺服器（重新抓 Firestore 資料）
-export async function syncNow() {
-  if (state.cloud.syncing) return;
-  state.cloud.syncing = true;
-  emit("cloud:change", { ...state.cloud });
-  try {
-    if (state.isLoggedIn && isCloudMode()) {
-      if (!driveLoaded) return showToast("雲端設定還在載入，請稍候");
-      const token = await getAccessToken();
-      if (dirty) { clearTimeout(saveTimer); await pushDrive(token); pending = false; }
-      setStatus("drive", "loading");
-      const r = await readConfig(token);
-      fileId = r.fileId;
-      if (r.data) cfg = { ...BLANK(), ...r.data };
-      setStatus("drive", "ok", r.data ? "已同步雲端設定" : "尚未建立設定檔（使用預設值）");
-      applySettings(cfg.settings);
-      emit("cloud:config", configForUi());
-      await Promise.all([connectScope("server", token)]);
-      await reloadDriveRepos();
-    } else {
-      return showToast("請先登入 Google 帳號");
-    }
-    state.cloud.ready = true;
-    emit("cloud:ready");
-    const name = { ok: "已連線", error: "失敗", unset: "未設定", off: "離線", loading: "連線中" };
-    const c = state.cloud;
-    showToast(`同步完成：伺服器${name[c.server]}`);
-  } catch (e) {
-    setStatus("drive", "error", friendlyError(e));
-    showToast("同步失敗：" + friendlyError(e));
-  } finally {
-    state.cloud.syncing = false;
-    emit("cloud:change", { ...state.cloud });
-  }
-}
-
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("讀取逾時，請檢查網路")), ms))]);
 
 // 〔還原預設參數〕：不連 Firestore，直接讀雲端硬碟 default 檔的預設參數（日曆 ID、LINE Bot、擴充插件）套用到目前設定。
@@ -500,119 +454,4 @@ async function _pushToDrive() {
   if (!needCloud()) return;
   try { await pushDrive(await getAccessToken()); pending = false; setStatus("drive", "ok", "已儲存到雲端"); showToast("已匯出至雲端硬碟"); }
   catch (e) { showToast("匯出失敗：" + friendlyError(e)); }
-}
-
-/* ---------- 完整資料包（下載 / 還原 JSON 檔） ---------- */
-// 這個資料集現在「真的」能讀寫嗎？（guest 服務隨時能用，只是未連線時只存記憶體；
-// 其他服務要登入且對應的資料庫連線成功；私人端連線成功時，未登入也算）
-const usable = (r) => {
-  if (r.guest) return true;
-  if (!state.isLoggedIn) return false;
-  if (!isCloudMode()) return true;
-  return state.cloud[r.scope] === "ok";
-};
-
-export const exportBundle = () => withBusy(["server"], _exportBundle);
-async function _exportBundle() {
-  const data = {};
-  for (const r of allRepos()) {
-    if (!usable(r)) continue;
-    try { data[r.name] = await r.list(); } catch { /* 該集合讀不到就略過 */ }
-  }
-  const bundle = {
-    app: "OurHome", version: 1, exportedAt: new Date().toISOString(),
-    settings: (({ lineBotToken, ...rest }) => rest)(snapshotSettings()), // 備份檔不放 LINE Bot Token（避免檔案外流就被盜用）
-    firebase: state.isLoggedIn ? { server: cfg.firebaseServer } : null,
-    data,
-  };
-  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `ourhome-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  const n = Object.values(data).reduce((s, l) => s + l.length, 0);
-  showToast(`已匯出資料包（${n} 筆資料）`);
-}
-
-export const importBundleFile = (file) => withBusy(["drive", "server"], () => _importBundleFile(file));
-async function _importBundleFile(file) {
-  let bundle;
-  try { bundle = JSON.parse(await file.text()); } catch { return showToast("檔案不是有效的 JSON"); }
-  if (bundle?.app !== "OurHome") return showToast("這不是「我們的家」的資料包");
-  const names = Object.keys(bundle.data || {});
-  const replacesFirebase = state.isLoggedIn && isCloudMode() && driveLoaded && !!bundle.firebase?.server;
-  if (!confirm(`要還原這份資料包嗎？\n含 ${names.length} 個資料集；同編號的資料會被覆蓋，其他資料不會被刪除。` + (replacesFirebase ? "\n\n⚠️ 這份檔案也會取代你目前的 Firebase 連線設定。只還原你自己匯出、確定來源可信的檔案。" : ""))) return;
-  // LINE Bot Token / 中繼站網址不從檔案還原（惡意檔案可把訊息導去別人的伺服器），請在設定裡自己填
-  applySettings((({ lineBotToken, lineRelayUrl, ...rest }) => rest)(bundle.settings || {}));
-  if (state.isLoggedIn) await applyStorage();
-  let n = 0, skipped = [];
-  for (const r of allRepos()) {
-    const list = bundle.data?.[r.name];
-    if (!Array.isArray(list) || !list.length) continue;
-    if (!usable(r)) { skipped.push(r.name); continue; }
-    try { n += await r.importMany(list); } catch (e) { skipped.push(r.name); }
-  }
-  if (state.isLoggedIn && isCloudMode() && driveLoaded && bundle.firebase) {
-    const f = bundle.firebase;
-    if (f.server) {
-      cfg.firebaseServer = f.server || cfg.firebaseServer;
-      try { await pushDrive(await getAccessToken()); emit("cloud:config", configForUi()); } catch { /* 之後可手動匯出 */ }
-    }
-  }
-  emit("cloud:ready");
-  showToast(skipped.length ? `已還原 ${n} 筆；略過：${skipped.join("、")}` : `已還原 ${n} 筆資料`);
-}
-
-/* ---------- Google 雲端硬碟（appDataFolder）⇄ JSON 檔 ---------- */
-// 儲存位置不變：系統設定與兩組 firebaseConfig 仍存在 appDataFolder（隱藏資料夾）。
-// 匯出：把 appDataFolder 裡的設定下載成 JSON 檔；匯入：選一個這種 JSON 檔，寫回 appDataFolder 並套用。
-const DRIVE_FILE_TYPE = "drive-config";
-const isCfgObj = (v) => v === null || v === undefined || (typeof v === "object" && !Array.isArray(v));
-
-export const exportDriveConfig = () => withBusy(["drive"], _exportDriveConfig);
-async function _exportDriveConfig() {
-  if (!needCloud()) return;
-  try {
-    const token = await getAccessToken();
-    if (dirty) { clearTimeout(saveTimer); await pushDrive(token); pending = false; } // 先把還沒存的設定寫進 appDataFolder
-    let r = await readConfig(token);
-    if (!r.data) { await pushDrive(token); r = await readConfig(token); }             // 雲端還沒有設定檔：先建立再匯出
-    const { defaults: _d, ...exported } = r.data; // 匯出檔維持原格式（firebaseServer、firebasePrivate、settings）
-    const file = { app: "OurHome", type: DRIVE_FILE_TYPE, version: 1, exportedAt: new Date().toISOString(), config: exported };
-    const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `ourhome-drive-config-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    setStatus("drive", "ok", "已匯出設定檔");
-    showToast("已把雲端硬碟的設定匯出成 JSON 檔");
-  } catch (e) { showToast("匯出失敗：" + friendlyError(e), 5000); }
-}
-
-export const importDriveConfigFile = (file) => withBusy(["drive", "server"], () => _importDriveConfigFile(file));
-async function _importDriveConfigFile(file) {
-  if (!needCloud()) return;
-  let json;
-  try { json = JSON.parse(await file.text()); } catch { return showToast("檔案不是有效的 JSON"); }
-  if (json?.app !== "OurHome" || json?.type !== DRIVE_FILE_TYPE || !json.config || typeof json.config !== "object") {
-    return showToast("這不是「匯出 Google 雲端硬碟」產生的設定檔");
-  }
-  const inc = json.config;
-  if (!isCfgObj(inc.firebaseServer) || !isCfgObj(inc.settings)) return showToast("設定檔內容格式不正確");
-  if (!confirm("要用這個檔案取代雲端硬碟裡的設定嗎？\n目前的系統設定與 firebaseConfig 會被覆蓋，並重新連線伺服器。")) return;
-  try {
-    const token = await getAccessToken();
-    cfg = { ...BLANK(), firebaseServer: inc.firebaseServer || null, firebasePrivate: inc.firebasePrivate || null, defaults: cfg.defaults, settings: inc.settings || null }; // 匯入的是使用者設定：寫進 settings，不動 default
-    applySettings(cfg.settings);
-    await pushDrive(token); // 寫回 appDataFolder
-    pending = false;
-    setStatus("drive", "ok", "已從檔案匯入設定");
-    emit("cloud:config", configForUi());
-    await Promise.all([connectScope("server", token)]);
-    state.cloud.ready = true;
-    emit("cloud:ready");
-    showToast("已匯入設定並寫入雲端硬碟");
-  } catch (e) { showToast("匯入失敗：" + friendlyError(e), 5000); }
 }

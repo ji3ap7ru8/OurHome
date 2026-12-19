@@ -1,63 +1,13 @@
-// 設定視窗的雲端區塊：連線狀態徽章（含「同步中…」）、firebaseConfig 輸入框、備份還原按鈕。
+// 設定視窗的雲端區塊：Google 雲端狀態文字、firebaseConfig 輸入框。
 // 實際連線與讀寫都在 core/cloud.js，這裡只負責畫面與按鈕。
 import { state, on } from "../core/store.js";
-import { showToast } from "../core/toast.js";
 import { registerActions } from "../core/actions.js";
-import { saveFirebaseConfigs, exportDriveConfig, importDriveConfigFile, syncNow, restoreDefaults, exportBundle, importBundleFile } from "../core/cloud.js";
+import { saveFirebaseConfigs, restoreDefaults } from "../core/cloud.js";
 import { configToText } from "../core/fbconfig.js";
 
 const $ = (id) => document.getElementById(id);
 
-const TONE = {
-  slate: "flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold",
-  emerald: "flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold",
-  amber: "flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-[10px] font-bold",
-  rose: "flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-400 text-[10px] font-bold",
-};
-const DOT = { slate: "bg-slate-400", emerald: "bg-emerald-500 animate-pulse", amber: "bg-amber-500 animate-pulse", rose: "bg-rose-500" };
-
 const isBusy = (key) => (state.cloud.busy || []).includes(key);
-
-// 回傳 [色調, 文字, 是否同步中]。只要該資料來源正在載入 / 同步 / 匯入匯出，就一律顯示「同步中…」
-function rowInfo(key) {
-  const c = state.cloud;
-  const syncing = c.syncing && (state.isLoggedIn);
-  if (c[key] === "loading" || isBusy(key) || syncing) return ["amber", "同步中…", true];
-  if (key === "drive") {
-    if (!state.isLoggedIn) return ["slate", "訪客模式", false];
-    if (c.drive === "error") return ["rose", "同步失敗", false];
-    return ["emerald", "已連線", false];
-  }
-  const st = c[key];
-  if (st === "ok") return ["emerald", "已連線", false];
-  if (st === "error") return ["rose", "連線失敗", false];
-  if (st === "unset") return ["slate", "未設定", false];
-  if (!state.isLoggedIn && key === "server") return ["slate", "訪客已封鎖", false];
-  return ["slate", "離線", false];
-}
-
-function paintBadge(id, key) {
-  const el = $(id);
-  if (!el) return false;
-  const [tone, text, spin] = rowInfo(key);
-  el.className = TONE[tone];
-  el.innerHTML = spin
-    ? `<i class="fa-solid fa-arrows-rotate fa-spin text-[9px]"></i>${text}`
-    : `<span class="w-1.5 h-1.5 rounded-full ${DOT[tone]}"></span>${text}`;
-
-  // 失敗時，在該列下方顯示原因
-  const row = el.parentElement;
-  let note = row.nextElementSibling?.matches("[data-cloud-detail]") ? row.nextElementSibling : null;
-  const detail = !spin && tone === "rose" ? state.cloud.detail[key] : "";
-  if (detail && !note) {
-    note = document.createElement("div");
-    note.dataset.cloudDetail = "";
-    note.className = "text-[10px] text-rose-600 dark:text-rose-400 font-bold px-2 -mt-0.5";
-    row.insertAdjacentElement("afterend", note);
-  }
-  if (note) { note.textContent = detail; note.classList.toggle("hidden", !detail); }
-  return spin;
-}
 
 function paintDriveBadge() {
   const el = $("gdriveStatusBadge");
@@ -90,58 +40,17 @@ function paintInputs() {
 }
 
 
-// 〔立即同步〕按鈕：同步中不可重複按
-function paintSync() {
-  const b = $("syncNowBtn");
-  if (!b) return;
-  const busy = !!state.cloud.syncing;
-  b.disabled = busy;
-  b.querySelector("[data-label]").textContent = busy ? "同步中…" : "立即同步";
-  b.querySelector("[data-icon]").classList.toggle("fa-spin", busy);
-}
-
-// 備份還原按鈕：雲端硬碟兩顆要登入才能用；任何同步 / 匯出入進行中，全部暫停避免重複按
-function paintBackup() {
-  const working = !!state.cloud.syncing || (state.cloud.busy || []).length > 0;
-  document.querySelectorAll("[data-backup-btn]").forEach((b) => {
-    b.disabled = working;
-  });
-  $("backupDriveHint")?.classList.toggle("hidden", state.isLoggedIn);
-}
-
 function paintAll() {
-  const spins = [
-    paintBadge("statusGoogleBadge", "drive"),
-    paintBadge("statusFirebaseServerBadge", "server"),
-  ];
-  const head = $("statusSyncBadge");
-  if (head) { const on = spins.some(Boolean); head.classList.toggle("hidden", !on); head.classList.toggle("flex", on); }
   paintDriveBadge();
   paintInputs();
-  paintSync();
-  paintBackup();
-}
-
-// 開啟檔案選擇器，選到 .json 就交給 handler
-function pickJson(handler) {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = "application/json,.json";
-  input.onchange = () => input.files[0] && handler(input.files[0]);
-  input.click();
 }
 
 export function mountCloudSettings() {
   registerActions({
-    "sync-now": () => syncNow(),
     "restore-defaults": () => restoreDefaults(),
-    "drive-export": () => exportDriveConfig(),
-    "drive-import": () => pickJson(importDriveConfigFile),
     "fb-save": () => saveFirebaseConfigs({
       server: $("firebaseServerInput").disabled ? null : $("firebaseServerInput").value, // 未登入時伺服器框上鎖，略過
     }),
-    "bundle-export": () => exportBundle(),
-    "bundle-import": () => pickJson(importBundleFile),
   });
 
   on("cloud:change", paintAll);

@@ -1,7 +1,7 @@
 // 大廳頂部列（帳號徽章 + 系統設定按鈕）模板
 export const headerTemplate = `
             <div class="relative z-10 px-5 pt-5 pb-2 flex justify-between items-center">
-                <!-- User Profile Badge (已登入顯示網頁狀態；未登入彈出登入頁) -->
+                <!-- User Profile Badge (已登入開啟系統設定；未登入彈出登入頁) -->
                 <div id="headerUser" data-action="header-user" class="flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity active:scale-95" title="帳號資訊">
                     <div id="userAvatar" class="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-slate-900 dark:bg-slate-700 text-white flex items-center justify-center font-black text-sm soft-shadow-sm">
                         <i class="fa-solid fa-user-large"></i>

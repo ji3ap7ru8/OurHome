@@ -1,16 +1,11 @@
-// 右側滑出式系統設定視窗：網頁狀態 / 個人化 / 資料管理 / 備份還原
+// 右側滑出式系統設定視窗：個人化 / 資料管理
 import { settingsPanelTemplate } from "./settings-panel.template.js";
-import { availableFeatures } from "../core/config.js";
 import { state, on } from "../core/store.js";
-import { registerActions, registerInputActions, registerChangeActions } from "../core/actions.js";
+import { registerActions, registerInputActions } from "../core/actions.js";
 import { fillAvatar } from "../core/avatar.js";
 import { initAccordion, setAccordionOpen } from "../core/accordion.js";
-import { isEnabled } from "../core/apps-model.js";
-import { updateDockShortcut, setDockVisible } from "./dock.js";
 import { setNickname, effectiveNickname } from "../core/nickname.js";
-import { showToast } from "../core/toast.js";
 import { mountLineBotIds } from "./line-bot-ids.js";
-import { setAutoLogin } from "../core/autologin.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,32 +15,17 @@ export function mountSettingsPanel(mountEl) {
   initAccordion();
 
   registerActions({
-    "shortcut-pick": (el) => openShortcutPicker(Number(el.dataset.index)),
     "nickname-reset": () => { setNickname(""); renderNickname(true); }, // 回到預設：Google 帳號名稱
-  });
-  registerChangeActions({
-    "dock-visible": (el) => setDockVisible(el.checked),
-    "auto-login": (el) => {
-      if (!state.isLoggedIn) { el.checked = false; return showToast("請先登入 Google 帳號才能開啟自動登入"); }
-      setAutoLogin(el.checked);
-      showToast(el.checked ? "已開啟自動登入：之後進入網頁不用重新登入" : "已關閉自動登入：之後每次進入都要登入");
-    },
   });
   registerInputActions({
     nickname: (el) => setNickname(el.value),
   });
 
   mountLineBotIds();
-  renderShortcutSlots();
   on("overlay:change", ({ settings }) => renderOpenState(settings));
   on("auth:change", renderAuth);
-  on("auth:change", renderAutoLogin);
-  on("autologin:change", renderAutoLogin);
   on("nickname:change", () => renderNickname(false));
-  on("dock:change", () => { renderShortcutSlots(); refreshShortcutPicker(); });
-  on("apps:change", renderShortcutSlots); // 伺服器預設值停用的應用不能選
 
-  renderAutoLogin();
   renderAuth({ isLoggedIn: state.isLoggedIn });
   renderNickname(true);
 }
@@ -65,33 +45,11 @@ function renderOpenState(mode) {
     return;
   }
 
-  const cardStatus = $("cardStatus");
-  const cardPersonal = $("cardPersonal");
-  const cardData = $("cardData");
-  const cardBackup = $("cardBackup");
-  const privacy = $("privacyNotice");
-  const headerTitle = $("settingsHeaderTitle");
-  const headerIcon = $("settingsHeaderIcon");
-
   $("settingsLogoutBox").classList.toggle("hidden", !state.isLoggedIn);
-
-  const setHeader = (title, icon) => {
-    headerTitle.innerText = title;
-    headerIcon.className = `${icon} text-base theme-text-primary`;
-  };
-  const show = (el, visible) => el.classList.toggle("hidden", !visible);
-  const setCard = (key, expanded) => setAccordionOpen(key, expanded);
-
-  if (mode === "status") {
-    setHeader("網頁狀態", "fa-solid fa-server");
-    show(cardStatus, true); show(privacy, true); show(cardPersonal, false); show(cardData, false); show(cardBackup, false);
-  } else {
-    setHeader("系統設定", "fa-solid fa-gear");
-    show(cardStatus, true); show(privacy, true); show(cardPersonal, true); show(cardData, true); show(cardBackup, true);
-    setCard("personal", false);
-    setCard("data", false);
-    setCard("backup", false);
-  }
+  $("settingsHeaderTitle").innerText = "系統設定";
+  $("settingsHeaderIcon").className = "fa-solid fa-gear text-base theme-text-primary";
+  setAccordionOpen("personal", false);
+  setAccordionOpen("data", false);
 
   page.classList.remove("translate-x-full");
   page.classList.add("translate-x-0");
@@ -145,117 +103,4 @@ function renderAuth({ isLoggedIn, account }) {
   lock.className = isLoggedIn
     ? "text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1"
     : "text-[10px] text-slate-400 font-bold flex items-center gap-1";
-}
-
-/* ---------- 主題 / 色調 / 字體連動 ---------- */
-function renderAutoLogin() {
-  const t = $("autoLoginToggle");
-  if (t) t.checked = !!state.autoLogin;
-}
-
-/* ---------- 底欄快捷功能：5 個格子 + 選擇面板 ---------- */
-const featureOf = (id) =>
-  availableFeatures.find((f) => f.id === id) || { id, name: id, icon: "fa-regular fa-square" };
-
-function renderShortcutSlots() {
-  const toggle = $("dockVisibleToggle");
-  if (toggle) toggle.checked = state.dockVisible !== false;
-  for (let i = 0; i < 5; i++) {
-    const slot = $(`selectShortcut${i}`);
-    if (!slot) continue;
-    const feat = featureOf(state.shortcuts[i]);
-    const off = !isEnabled(feat.id);
-    slot.title = `第 ${i + 1} 格：${feat.name}（點一下更換）`;
-    slot.classList.toggle("opacity-50", state.dockVisible === false); // 快捷列關閉時：格子變淡，仍可先設定好
-    slot.innerHTML = `
-      <span class="text-[9px] text-slate-400 font-normal leading-none">${i + 1}</span>
-      <i class="${feat.icon} text-base theme-text-primary ${off ? "opacity-40" : ""}"></i>
-      <span class="text-[10px] font-bold leading-tight ${off ? "text-slate-400" : "text-slate-700 dark:text-slate-200"}">${feat.name}</span>
-      <i class="fa-solid fa-chevron-down text-[8px] text-slate-400"></i>`;
-  }
-}
-
-let pickerIndex = -1;
-const HINT_TEXT = "5 個快捷至少要保留一個「大廳」";
-
-const reducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-function closeShortcutPicker() {
-  const el = document.getElementById("shortcutPicker");
-  document.removeEventListener("keydown", onPickerKey);
-  pickerIndex = -1;
-  if (!el) return;
-  el.removeAttribute("id"); // 動畫收起期間若又打開新面板，不要互相搶 id
-  el.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-  el.style.pointerEvents = "none";
-  const [backdrop, sheet] = el.children;
-  if (reducedMotion() || !el.animate) return el.remove();
-  backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" });
-  const anim = sheet.animate([{ transform: "translateY(0)" }, { transform: "translateY(100%)" }], { duration: 220, easing: "ease-in", fill: "forwards" });
-  anim.onfinish = () => el.remove();
-  setTimeout(() => el.remove(), 400); // 保險：動畫沒觸發完成事件也會移除
-}
-const onPickerKey = (e) => { if (e.key === "Escape") closeShortcutPicker(); };
-
-function pickerTiles() {
-  const current = state.shortcuts[pickerIndex];
-  return availableFeatures.map((f, k) => {
-    const selected = f.id === current;
-    const off = !isEnabled(f.id) && !selected; // 已停用的不能新選
-    const cls = selected
-      ? "theme-border-primary theme-bg-light theme-text-primary"
-      : "border-transparent bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-200";
-    return `<button type="button" data-pick="${k}" ${off ? "disabled" : ""}
-      class="relative flex flex-col items-center justify-center gap-1 py-3 rounded-2xl border-2 ${cls} ${off ? "opacity-40" : "active:scale-95"} transition-all">
-      <i class="${f.icon} text-xl"></i>
-      <span class="text-[11px] font-bold leading-tight">${f.name}</span>
-      ${off ? '<span class="text-[9px] text-slate-400 leading-none">已停用</span>' : ""}
-      ${selected ? '<i class="fa-solid fa-circle-check absolute top-1.5 right-1.5 text-[11px]"></i>' : ""}
-    </button>`;
-  }).join("");
-}
-
-function refreshShortcutPicker() {
-  const grid = document.getElementById("shortcutPickerGrid");
-  if (grid && pickerIndex >= 0) grid.innerHTML = pickerTiles();
-}
-
-function openShortcutPicker(index) {
-  closeShortcutPicker();
-  const host = document.getElementById("appContainer");
-  if (!host) return;
-  pickerIndex = index;
-  const wrap = document.createElement("div");
-  wrap.id = "shortcutPicker";
-  wrap.className = "absolute inset-0 z-[80] flex items-end";
-  wrap.innerHTML = `
-    <div data-close class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"></div>
-    <div class="relative w-full max-h-[85%] overflow-y-auto bg-[#fcfbf9] dark:bg-slate-900 rounded-t-[28px] px-4 pt-4 soft-shadow-lg border-t border-slate-200/60 dark:border-slate-800"
-         style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px))">
-      <div class="flex items-center justify-between mb-1">
-        <h3 class="text-base font-black text-slate-800 dark:text-slate-100">第 ${index + 1} 格快捷功能</h3>
-        <button type="button" data-close aria-label="關閉" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <p id="shortcutPickerHint" class="text-[11px] text-slate-400 mb-3">${HINT_TEXT}</p>
-      <div id="shortcutPickerGrid" class="grid grid-cols-4 gap-2">${pickerTiles()}</div>
-    </div>`;
-  wrap.addEventListener("click", (e) => {
-    if (e.target.closest("[data-close]")) return closeShortcutPicker();
-    const btn = e.target.closest("[data-pick]");
-    if (!btn || btn.disabled) return;
-    const next = availableFeatures[Number(btn.dataset.pick)].id;
-    if (updateDockShortcut(pickerIndex, next)) return closeShortcutPicker();
-    const hint = document.getElementById("shortcutPickerHint"); // 不符合規則：在面板內提示，不關閉
-    if (hint) {
-      hint.textContent = "不能換掉：5 個快捷至少要保留一個「大廳」，請先把別格改成「大廳」。";
-      hint.className = "text-[12px] font-bold text-rose-500 mb-3";
-    }
-  });
-  host.appendChild(wrap);
-  document.addEventListener("keydown", onPickerKey);
-  if (!reducedMotion() && wrap.animate) { // 彈出效果：背景淡入 + 面板由下往上滑出（微彈性）
-    const [backdrop, sheet] = wrap.children;
-    backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
-    sheet.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: 340, easing: "cubic-bezier(.22,1.2,.36,1)" });
-  }
 }

@@ -1,4 +1,4 @@
-// 自動登入（不登出）：系統設定 > 網頁狀態 的開關，預設關閉。
+// 自動登入（不登出）：設定值 state.autoLogin 隨系統設定存雲端硬碟，預設關閉（設定頁已無開關）。
 // 開啟 = 瀏覽器記住 Google 帳號（名稱/信箱/頭貼，不含 token），下次進入網頁自動登入（見 core/auth.js 的 autoLogin）。
 // 開關的值隨系統設定存在 Google 雲端硬碟；關閉開關或登出會清掉瀏覽器裡記住的帳號。
 import { state, emit } from "./store.js";
