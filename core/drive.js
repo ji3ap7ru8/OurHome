@@ -53,7 +53,7 @@ export async function writeJsonFile(token, fileId, fileName, data) {
 //   settings：使用者的一切設定與修改：theme、shortcuts、apps、cards、nickname、storage…，
 //             以及 firebaseServer / firebasePrivate、五項預設參數「使用者改過的值」（沒改過的不寫，載入時用 default）。
 //   notify  ：目前留白
-// 「我的筆記、記帳本」另存在 data 檔（見 drive-store.js）。
+// 其他資料集另存在 data 檔（見 drive-store.js）。
 const F = CLOUD.DRIVE_FILES;
 const DEF_KEYS = ["calendarIds", "lineBotToken", "lineRelayUrl", "lineBotIds"]; // 加上 apps.plugins 與 firebaseServer，共五項預設參數
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

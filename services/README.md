@@ -1,6 +1,6 @@
 # /services — 服務模組（Stage 2 起使用）
 
-每個服務（家庭公告、生活圖卡、記帳…）一個資料夾，例如 `services/notes/index.js`，
+每個服務（家庭公告、生活圖卡…）一個資料夾，例如 `services/notes/index.js`，
 匯出下列介面，由大廳/探索頁掛載到 `#viewOutlet`：
 
 ```js

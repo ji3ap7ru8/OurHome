@@ -18,9 +18,6 @@ export const headerTemplate = `
                 <!-- 換誰洗碗頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerBowlTitle" class="hidden items-center gap-2 text-xl font-black leading-tight text-slate-900 dark:text-slate-100"><i class="fa-solid fa-utensils theme-text-primary"></i><span>換誰洗碗</span></h2>
 
-                <!-- 我的筆記頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerMemoTitle" class="hidden items-center gap-2 text-lg shrink-0 font-black leading-tight text-slate-900 dark:text-slate-100"><i class="fa-solid fa-book-open theme-text-primary"></i><span>我的筆記</span></h2>
-
                 <!-- LINE推播頁專用：左側標題 + 副標（其他頁隱藏） -->
                 <div id="headerLineTitle" class="hidden items-center gap-3 min-w-0 pr-2">
                     <span id="headerLineIcon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 text-white shadow-sm" style="background:#06c755"><i class="fa-brands fa-line"></i></span>
@@ -31,9 +28,6 @@ export const headerTemplate = `
                         <p id="headerLineSub" class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">製作圖卡，發送 LINE Bot 通知</p>
                     </div>
                 </div>
-
-                <!-- 記帳本頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerLedgerTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-wallet theme-text-primary"></i><span>記帳本</span></h2>
 
                 <!-- 家庭日曆頁專用：左側日曆切換按鈕（由 services/calendar 放進來；其他頁隱藏） -->
                 <div id="headerCalSlot" class="hidden items-center flex-1 min-w-0 pr-2"></div>
@@ -51,11 +45,6 @@ export const headerTemplate = `
                     <!-- 換誰洗碗頁專用：覆蓋儲存（先刪除伺服器上整份換誰洗碗資料，再存入目前資料；其他頁隱藏） -->
                     <button id="headerBowlSaveBtn" data-action="bowl-overwrite" class="hidden h-10 px-2.5 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm hover:scale-105 active:scale-95 transition-all items-center gap-1 font-black text-[0.8rem] theme-text-primary" title="覆蓋儲存" aria-label="覆蓋儲存">
                         <i class="fa-solid fa-cloud-arrow-up"></i> 覆蓋儲存
-                    </button>
-
-                    <!-- 記帳本頁專用：記一筆（顏色跟著主色調；其他頁隱藏） -->
-                    <button id="headerLedgerAddBtn" data-action="ledger-add" class="hidden h-10 px-3.5 rounded-2xl theme-bg-primary text-white soft-shadow-sm hover:scale-105 active:scale-95 transition-all items-center gap-1.5 font-black text-sm" title="記一筆" aria-label="記一筆">
-                        <i class="fa-solid fa-plus"></i> 記一筆
                     </button>
 
                     <!-- LINE推播編輯頁專用：恢復預設（由 services/linepush 控制顯示；其他頁隱藏） -->

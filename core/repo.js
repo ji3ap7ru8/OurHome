@@ -14,7 +14,7 @@ const byCreated = (a, b) => (a.createdAt || 0) - (b.createdAt || 0);
 const withTimeout = (p, ms) =>
   Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("連線逾時，請確認網路後再試")), ms))]);
 
-// choosable: true = 使用者可在「設定 → 儲存位置」選 不保存 / Google 雲端 / Firebase 私人端（目前：我的筆記、記帳本）
+// choosable: true = 使用者可在「設定 → 儲存位置」選 不保存 / Google 雲端 / Firebase 私人端（目前：值班表）
 export function createRepo({ name, scope, seed = null, sort = byCreated, guest = false, prefix = name[0], choosable = false }) {
   const makeSeed = () => (seed ? seed() : []);
   let mem = makeSeed();
@@ -59,7 +59,7 @@ export function createRepo({ name, scope, seed = null, sort = byCreated, guest =
     },
     flush: () => (driveBk ? driveBk.flush() : Promise.resolve()),
 
-    // opts.owner：依使用者分區，路徑 user_data/<owner>/<name>/<id>（我的筆記、記帳本用）
+    // opts.owner：依使用者分區，路徑 user_data/<owner>/<name>/<id>（依使用者分區的資料集用）
     bind(conn, opts = {}) {
       if (remote) { try { remote.unsub(); } catch { /* ignore */ } remote = null; }
       driveBk = null; driveReady = null;

@@ -18,7 +18,7 @@ export const state = {
   appsView: { mode: "card", size: "m", cols: 2 }, // 所有應用頁瀏覽格式：card/list、l/m/s、2/3/4（登入後隨系統設定存 Google 雲端硬碟）
   apps: { sort: "default", order: [], plugins: [], disabled: [...DEFAULT_OFF_APPS] }, // 所有應用頁：排序方式（default/name/custom）、自訂編號順序（id 陣列）、擴充插件（{id,url,name}）、停用的應用（id 陣列，預設＝換誰洗碗、LINE推播關閉）。登入後隨系統設定存到雲端硬碟
   lobby: { shown: [], order: [], mode: {}, quick: [] }, // 大廳設定：shown 大廳要顯示的服務 id（預設空＝全部關閉）、order 大廳自己的服務順序（空＝跟「所有應用」排序相同）、mode 各服務在大廳的顯示方式（沒設定＝用預設）、quick 「擴充插件」要包含的擴充插件 id（空＝全部外部插件）；登入後隨系統設定存 Google 雲端硬碟
-  storage: { memos: "none", ledger: "none", duty: "none" }, // 資料儲存位置：none 不保存（預設，只在畫面記憶體）/ google Google 雲端硬碟。登入後隨系統設定存 Google 雲端硬碟
+  storage: { duty: "none" }, // 資料儲存位置：none 不保存（預設，只在畫面記憶體）/ google Google 雲端硬碟。登入後隨系統設定存 Google 雲端硬碟
   calendarIds: [], // 家庭日曆 ID設定：Google 日曆 ID 清單 [{ id, name, calId }]，數量不限；登入後隨系統設定存 Google 雲端硬碟
   lineRelayUrl: "", // 系統設定 LINE Bot 的中繼站 URL（Google Apps Script 網頁應用程式網址）；隨系統設定存雲端
   lineBotToken: "", // 系統設定 LINE Bot 的 Bot Token（Channel access token）；登入後隨系統設定存 Google 雲端硬碟，登出即清除

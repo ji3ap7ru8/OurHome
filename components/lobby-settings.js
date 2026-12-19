@@ -4,10 +4,9 @@
 // 資料規則在 core/lobby-model.js；改動時發出 lobby:change，由 cloud.js 存進雲端設定。
 import { on, state } from "../core/store.js";
 import { registerActions, registerChangeActions } from "../core/actions.js";
-import { memoApi } from "../services/memo/data.js";
 import { showToast } from "../core/toast.js";
 import { appIcon, fixAppIcons } from "../core/app-icon.js";
-import { lobbyCandidates, lobbyOrdered, isShown, setShown, moveLobby, resetLobbyOrder, modeOptions, getMode, setMode, ledgerParts, ledgerToggle, lobbyQuick, lobbyQuickAll, toggleLobbyQuick, quickCandidates, QUICK_ID } from "../core/lobby-model.js";
+import { lobbyCandidates, lobbyOrdered, isShown, setShown, moveLobby, resetLobbyOrder, modeOptions, getMode, setMode, lobbyQuick, lobbyQuickAll, toggleLobbyQuick, quickCandidates, QUICK_ID } from "../core/lobby-model.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
@@ -24,7 +23,6 @@ export function mountLobbySettings() {
     "lobby-detail": (el) => openDetail(el.dataset.id),
     "lobby-detail-close": () => closeDetail(),
     "lobby-quick-toggle": (el) => { toggleLobbyQuick(el.dataset.quickId, quickCandidates().map((p) => p.id)); paintQuick(); },
-    "lobby-ledger-pick": (el) => { setMode("記帳", ledgerToggle(getMode("記帳"), el.dataset.value)); paintLedger(); }, // 記帳本：全部單選、其餘可複選
     "lobby-mode-pick": (el) => { setMode(el.dataset.id, el.dataset.value); closeDetail(); },
     "lobby-order-reset": () => { if (confirm("要把大廳順序還原成跟「所有應用」相同嗎？")) resetLobbyOrder(); },
   });
@@ -106,20 +104,6 @@ function closeDetail() { document.getElementById("lobbyDetail")?.remove(); }
 const CHOICE = "w-full flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 px-3 py-2.5 text-left active:scale-[.98] transition";
 const tick = (on) => `<i class="fa-solid ${on ? "fa-circle-check theme-text-primary" : "fa-circle text-slate-300 dark:text-slate-600"} text-sm shrink-0"></i>`;
 
-// 記帳本：全部（單選）/ 本月結餘 / 收入 / 支出（可複選）
-function paintLedger() {
-  const body = document.getElementById("lobbyDetailBody");
-  if (!body) return;
-  const cur = getMode("記帳");
-  const parts = ledgerParts(cur);
-  body.innerHTML = '<p class="text-[10px] text-slate-400">大廳要顯示哪些內容（全部為單選，其他可複選）</p>' + modeOptions("記帳").map((o) => {
-    const on = o.value === "all" ? cur === "all" : cur !== "all" && parts.includes(o.value);
-    return `<button type="button" role="${o.value === "all" ? "radio" : "checkbox"}" aria-checked="${on}" data-action="lobby-ledger-pick" data-value="${esc(o.value)}" class="${CHOICE}">
-        <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">${esc(o.label)}</span>${tick(on)}
-      </button>`;
-  }).join("");
-}
-
 // 擴充插件：「全部」（單選）+ 每個外部選單（擴充插件，可複選）
 function paintQuick() {
   const body = document.getElementById("lobbyDetailBody");
@@ -169,18 +153,5 @@ function openDetail(id) {
   document.body.appendChild(box);
   fixAppIcons(box);
   if (id === QUICK_ID) paintQuick();
-  if (id === "記帳") paintLedger();
-  if (id === "個人記事本") loadMemoChoices(opts, choices); // 補上目前有的每個分類
 }
 
-// 我的筆記：選項 = 全部、目前有的每個分類、釘選
-async function loadMemoChoices(opts, choices) {
-  let cats = [];
-  try { cats = [...new Set((await memoApi.list()).map((m) => m.category).filter((c) => c && c !== "全部"))]; } catch { /* 讀不到就只列全部 / 釘選 */ }
-  const cur = getMode("個人記事本");
-  if (cur.startsWith("cat:") && !cats.includes(cur.slice(4))) cats.push(cur.slice(4)); // 目前選的分類（即使已沒有筆記）仍列出
-  const body = document.getElementById("lobbyDetailBody");
-  if (!body) return;
-  const [all, pinned] = opts;
-  body.innerHTML = choices([all, ...cats.map((c) => ({ value: "cat:" + c, label: c })), pinned]);
-}

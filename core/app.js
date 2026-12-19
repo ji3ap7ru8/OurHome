@@ -17,8 +17,6 @@ import { ensureGuestNickname } from "./nickname.js";
 import { registerService, initRouter, navigate } from "./router.js";
 import notes from "../services/notes/index.js";
 import calendar from "../services/calendar/index.js";
-import memo from "../services/memo/index.js";
-import ledger from "../services/ledger/index.js";
 import bowl from "../services/bowl/index.js";
 import duty from "../services/duty/index.js";
 import linepush from "../services/linepush/index.js";
@@ -45,8 +43,6 @@ export function bootstrap() {
 
   registerService(notes);
   registerService(calendar);
-  registerService(memo);
-  registerService(ledger);
   registerService(bowl);
   registerService(duty);
   registerService(linepush);

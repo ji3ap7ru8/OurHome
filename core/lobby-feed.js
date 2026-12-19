@@ -32,18 +32,6 @@ export function noteItems(notes, mode, now = new Date()) {
   });
 }
 
-/* ---------- 我的筆記：只要標題 ---------- */
-// mode: "all" 全部：所有筆記 / "pinned" 釘選：只放置頂的 / "cat:分類名"：只放該分類的；一律最近更新的在前
-export function memoItems(memos, mode) {
-  const upd = (m) => Number(m.updatedAt) || 0;
-  const cat = (m) => m.category || "全部";
-  const m0 = String(mode || "all");
-  const list = (Array.isArray(memos) ? memos : []).filter((m) => m && m.title)
-    .filter((m) => (m0 === "pinned" ? m.pinned : m0.startsWith("cat:") ? cat(m) === m0.slice(4) : true))
-    .sort((a, b) => upd(b) - upd(a));
-  return list.slice(0, MAX_ITEMS).map((m) => ({ id: m.id, title: m.title, category: cat(m), pinned: !!m.pinned }));
-}
-
 /* ---------- 家庭日曆：時間 + 行程名稱 ---------- */
 // mode: "today" 今日 / "week" 未來 7 天（含今天）/ "days14" 未來 14 天（含今天）/ "month" 這個月（整個月，從 1 號到月底）
 export const CAL_DAYS = { today: 1, week: 7, days14: 14 };

@@ -374,7 +374,7 @@ export const settingsPanelTemplate = `
                                         <i class="fa-solid fa-box-archive text-slate-500 text-lg"></i>
                                         <span class="text-xs font-bold text-slate-700 dark:text-slate-200">所有檔案</span>
                                     </div>
-                                    <p class="text-[10px] text-slate-400 leading-relaxed">下載或還原一份 JSON 備份檔，含系統設定與所有服務資料（包含個人記事與記帳），請只自己保管。</p>
+                                    <p class="text-[10px] text-slate-400 leading-relaxed">下載或還原一份 JSON 備份檔，含系統設定與所有服務資料，請只自己保管。</p>
                                     <div class="grid grid-cols-2 gap-2">
                                 <button data-action="bundle-export" data-backup-btn class="py-2.5 px-1 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 font-bold text-xs soft-shadow-sm flex flex-col items-center justify-center gap-1 leading-tight transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none">
                                     <i class="fa-solid fa-box-archive theme-text-primary"></i>

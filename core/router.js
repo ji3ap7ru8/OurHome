@@ -33,7 +33,7 @@ export function navigate(id = "大廳") {
   active = null;
   outlet.innerHTML = "";
   state.route = id;
-  document.getElementById("appContainer")?.setAttribute("data-view", id === "應用程式" ? "apps" : id === "家庭公告" ? "notes" : id === "家庭日曆" ? "calendar" : id === "換誰洗碗" ? "bowl" : id === "個人記事本" ? "memo" : id === "記帳" ? "ledger" : id === "LINE推播" ? "linepush" : "");
+  document.getElementById("appContainer")?.setAttribute("data-view", id === "應用程式" ? "apps" : id === "家庭公告" ? "notes" : id === "家庭日曆" ? "calendar" : id === "換誰洗碗" ? "bowl" : id === "LINE推播" ? "linepush" : "");
   emit("route:change", id);
 
   const svc = services.get(id);
@@ -52,8 +52,7 @@ export function navigate(id = "大廳") {
 function updateBanner() {
   const outlet = document.getElementById("viewOutlet");
   outlet?.querySelector("[data-cloud-banner]")?.remove();
-  // 我的筆記 / 記帳本（storageKey）：只有在「設定 → 儲存位置」選了 Firebase 私人端才需要這個提醒
-  const target = active?.storageKey ? (state.storage[active.storageKey] === "server" ? "server" : null) : active?.storage;
+  const target = active?.storage;
   if (!target || !outlet) return;
   const c = state.cloud;
   if (c[target] === "ok") return;

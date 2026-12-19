@@ -1,5 +1,5 @@
 // 雲端總管：Google 雲端硬碟存系統設定與伺服器 firebaseConfig；伺服器 Firebase 存家庭共用資料。
-// 我的筆記 / 記帳本 / 值班表的儲存位置：不保存（預設）/ Google 雲端 / Firebase 伺服器。
+// 值班表的儲存位置：不保存（預設）/ Google 雲端 / Firebase 伺服器。
 import { state, on, emit } from "./store.js";
 import { availableFeatures, DEFAULT_SHORTCUTS, DEFAULT_OFF_APPS } from "./config.js";
 import { isGoogleConfigured, getAccessToken, clearToken, forgetAccount, hasValidToken } from "./google.js";
@@ -86,7 +86,7 @@ function applySettings(s) {
   try {
     applySavedTheme(s.theme);
     if (typeof s.nickname === "string") { state.nickname = s.nickname.trim().slice(0, 20); emit("nickname:change", state.nickname); }
-    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" || id === "生活圖卡" || id === "菜單" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒、生活圖卡、菜單已移除
+    if (Array.isArray(s.shortcuts)) s.shortcuts = s.shortcuts.map((id) => id === "帳密庫" || id === "最新提醒" || id === "生活圖卡" || id === "菜單" || id === "個人記事本" || id === "記帳" ? DEFAULT_SHORTCUTS.find((d) => !s.shortcuts.includes(d)) || id : id); // 帳密庫、最新提醒、生活圖卡、菜單、我的筆記、記帳本已移除
     const ok = Array.isArray(s.shortcuts) && s.shortcuts.length === 5 &&
       s.shortcuts.every((id) => availableFeatures.some((f) => f.id === id));
     if (ok) { // 舊資料若沒有「大廳」，補在中間（第 3 格），符合「至少一個大廳」規則
@@ -97,7 +97,7 @@ function applySettings(s) {
     if (typeof s.dockVisible === "boolean") { state.dockVisible = s.dockVisible; emit("dock:change", [...state.shortcuts]); } // 快捷列開關（舊設定檔沒有這欄時不動）
     if (s.storage && typeof s.storage === "object") {
       const ok = (v) => (v === "google" || v === "server" ? v : "none");
-      state.storage = { memos: ok(s.storage.memos), ledger: ok(s.storage.ledger), duty: ok(s.storage.duty) };
+      state.storage = { duty: ok(s.storage.duty) };
       emit("storage:sync", { ...state.storage });
     }
     applyLineBotIds(s.lineBotIds, s.lineBotToken, s.lineRelayUrl); // LINE Bot：Token 與接收對象（舊設定檔沒有這欄時不動）
@@ -142,7 +142,7 @@ async function applyServerDefaults(conn) {
 /* ---------- Firebase 連線 ---------- */
 const reposOf = (scope) => allRepos().filter((r) => (r.choosable ? state.storage[r.name] === scope : r.scope === scope));
 const choosables = () => allRepos().filter((r) => r.choosable);
-const STORE_LABEL = { memos: "我的筆記", ledger: "記帳本", duty: "值班表" };
+const STORE_LABEL = { duty: "值班表" };
 
 // 把某個資料集切到指定儲存位置。carry = 從「不保存」切走時，是否把畫面上已有的資料一起帶過去
 const ownerFor = () => (state.account?.email || "").toLowerCase();
@@ -224,7 +224,7 @@ async function connectScope(scope, accessToken, my = session) {
 export async function afterLogin(accessToken) {
   if (!isCloudMode()) return;
   const my = ++session;
-  state.storage = { memos: "none", ledger: "none", duty: "none" };
+  state.storage = { duty: "none" };
   cfg = BLANK(); fileId = null; driveLoaded = false;
   setStatus("drive", "loading");
   let migrate = false;
@@ -242,15 +242,15 @@ export async function afterLogin(accessToken) {
     setStatus("server", "unset");
     return;
   }
-  if (!cfg.settings?.storage) state.storage = { memos: "google", ledger: "google", duty: "google" }; // 從未儲存過位置的新使用者
+  if (!cfg.settings?.storage) state.storage = { duty: "google" }; // 從未儲存過位置的新使用者
   applySettings(cfg.settings);
   emit("cloud:config", configForUi());
   await connectScope("server", accessToken, my);
   if (my !== session) return;
-  await applyStorage(my); // 我的筆記 / 記帳本：依設定檔裡選的儲存位置載入資料
+  await applyStorage(my); // 依設定檔裡選的儲存位置載入資料
   if (my !== session) return;
   if (migrate) { try { await pushDrive(accessToken); } catch (e) { markPending(e); } } // 舊版設定檔寫成新格式
-  ensureDataFile(); // data 檔（我的筆記、記帳本）不存在時先建一個空白的
+  ensureDataFile(); // data 檔不存在時先建一個空白的
   state.cloud.ready = true;
   emit("cloud:ready");
 }
@@ -278,7 +278,7 @@ export async function afterLogout(onStep = () => {}) {
   await teardownScope("server");
   choosables().forEach((r) => r.unbind()); // 含 Google 雲端模式：資料不留在共用裝置上
   resetDriveData();
-  state.storage = { memos: "none", ledger: "none", duty: "none" };
+  state.storage = { duty: "none" };
   emit("storage:sync", { ...state.storage });
   clearToken(); forgetAccount(); resetAutoLogin(); pending = false;
   document.removeEventListener?.("click", flushOnTap, true);
@@ -348,7 +348,7 @@ on("apps:view", scheduleSettingsSave); // 格式大小（圖卡/清單、大小�
 on("storage:change", scheduleSettingsSave);
 on("autologin:change", scheduleSettingsSave);
 on("linebotids:change", scheduleSettingsSave); // LINE Bot（Token、接收對象）
-on("calendarids:change", scheduleSettingsSave); // 家庭日曆 ID設定 // 儲存位置（我的筆記 / 記帳本）
+on("calendarids:change", scheduleSettingsSave); // 家庭日曆 ID設定 // 儲存位置
 
 /* ---------- 設定頁按鈕呼叫的動作 ---------- */
 function needCloud() {

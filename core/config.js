@@ -5,9 +5,7 @@ export const availableFeatures = [
   { id: "大廳",     name: "大廳",     icon: "fa-solid fa-house",          action: "active" },
   { id: "應用程式", name: "所有應用",  icon: "fa-solid fa-border-all",     action: "normal" },
   { id: "家庭公告", name: "家庭公告", icon: "fa-solid fa-bullhorn",       action: "service" },
-  { id: "個人記事本", name: "我的筆記", icon: "fa-solid fa-book-open",   action: "service" },
   { id: "家庭日曆", name: "家庭日曆", icon: "fa-solid fa-calendar-days",  action: "service" },
-  { id: "記帳",     name: "記帳本", icon: "fa-solid fa-wallet",         action: "service" },
   { id: "值班表",   name: "值班表",   icon: "fa-solid fa-calendar-check", action: "service" },
   { id: "換誰洗碗", name: "換誰洗碗", icon: "fa-solid fa-utensils",       action: "service" },
   { id: "LINE推播", name: "LINE推播", icon: "fa-brands fa-line",          action: "service" },
@@ -38,7 +36,7 @@ export const CLOUD = {
     default: "ourhome-default.json",   // firebase 伺服器 / 私人端設定、日曆 ID、LINE Bot Token 與接收對象、擴充插件
     settings: "ourhome-settings.json", // 其餘系統設定：個人化、大廳、所有應用、儲存位置
     notify: "ourhome-notify.json",     // 通知（目前留白）
-    data: "ourhome-data.json",         // 我的筆記、記帳本（儲存位置選 Google 雲端時才有資料）
+    data: "ourhome-data.json",         // 值班表等服務資料（儲存位置選 Google 雲端時才有資料）
   },
   FIREBASE_SDK: "10.14.1",
 };
