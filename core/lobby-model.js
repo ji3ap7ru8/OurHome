@@ -21,7 +21,6 @@ export const LOBBY_MODES = {
   "家庭日曆": [{ value: "today", label: "今日" }, { value: "week", label: "未來7天" }, { value: "days14", label: "未來14天" }, { value: "month", label: "這個月" }],
   "換誰洗碗": [{ value: "today", label: "今日" }],
   "記帳": [{ value: "all", label: "全部" }, { value: "balance", label: "本月結餘" }, { value: "income", label: "收入" }, { value: "expense", label: "支出" }], // 記帳本：全部（單選，含結餘/收入/支出）；本月結餘、收入、支出可複選，存成 "balance+income" 這樣的字串
-  "翻譯機": [{ value: "zh-en", label: "中翻英" }, { value: "en-zh", label: "英翻中" }, { value: "live", label: "即時翻譯" }], // 大廳的翻譯機區塊：中翻英 / 英翻中（直接在大廳輸入翻譯）、即時翻譯（一鍵進入即時翻譯）
   "個人記事本": [{ value: "all", label: "全部" }, { value: "pinned", label: "釘選" }], // 我的筆記：只顯示標題；全部 = 所有筆記、釘選 = 只放置頂的；另外每個分類各有一個選項（值 "cat:分類名"，選項由設定視窗依現有分類補上）
 };
 export const modeOptions = (id) => LOBBY_MODES[id] || [];
@@ -66,10 +65,6 @@ export function quickItems() {
   const items = all.filter((p) => pick.has(p.id));
   return items.length ? items : all;
 }
-// 翻譯機：大廳點「即時翻譯」→ 進入翻譯機後自動開啟即時翻譯
-let liveWanted = false;
-export const requestLiveTranslate = (v) => { liveWanted = !!v; };
-export const takeLiveTranslate = () => { const v = liveWanted; liveWanted = false; return v; };
 
 export function setMode(id, value) {
   if (!validMode(id, value) || getMode(id) === value) return false;

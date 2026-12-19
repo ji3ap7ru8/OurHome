@@ -12,8 +12,6 @@ export function mountHeader(mountEl) {
   on("auth:change", renderAccount);
   on("nickname:change", () => renderAccount({ isLoggedIn: state.isLoggedIn, account: state.account }));
   on("route:change", renderRoute);
-  document.getElementById("liveToggle")?.addEventListener("change", (e) => emit("translator:live", e.target.checked)); // 翻譯機：即時翻譯開關
-  on("translator:live-set", (v) => { const t = document.getElementById("liveToggle"); if (t) t.checked = !!v; });
   renderAccount({ isLoggedIn: state.isLoggedIn, account: state.account });
   renderRoute(state.route);
 }
@@ -25,17 +23,10 @@ function renderRoute(id) {
   const cal = id === "家庭日曆"; // 家庭日曆頁：不顯示大頭貼 / 名稱 / 信箱，右側換成 ︙ ID設定
   const bowl = id === "換誰洗碗";
   const memo = id === "個人記事本"; // 我的筆記頁：不顯示大頭貼 / 名稱 / 信箱，左側改放「我的筆記」標題，右側多一個儲存位置下拉選單 // 換誰洗碗頁：不顯示大頭貼 / 名稱 / 信箱，個人化（調色盤）換成 ︙ 換誰洗碗設定
-  const tr = id === "翻譯機"; // 翻譯機頁：不顯示大頭貼 / 名稱 / 信箱與調色盤，左側改放「翻譯機」標題
   const line = id === "LINE推播"; // LINE推播頁：不顯示大頭貼 / 名稱 / 信箱與調色盤，左側改放「LINE推播」標題
   const ledger = id === "記帳"; // 記帳本頁：不顯示大頭貼 / 名稱 / 信箱與調色盤，左側改放「記帳本」標題
-  document.getElementById("headerUser")?.classList.toggle("hidden", apps || notes || cal || bowl || memo || ledger || tr || line);
-  document.getElementById("headerPaletteBtn")?.classList.toggle("hidden", apps || notes || cal || bowl || memo || ledger || tr || line);
-  const ls = document.getElementById("headerLiveSwitch");
-  ls?.classList.toggle("hidden", !tr);
-  ls?.classList.toggle("flex", tr);
-  const trt = document.getElementById("headerTranslatorTitle");
-  trt?.classList.toggle("hidden", !tr);
-  trt?.classList.toggle("flex", tr);
+  document.getElementById("headerUser")?.classList.toggle("hidden", apps || notes || cal || bowl || memo || ledger || line);
+  document.getElementById("headerPaletteBtn")?.classList.toggle("hidden", apps || notes || cal || bowl || memo || ledger || line);
   const lnt = document.getElementById("headerLineTitle");
   lnt?.classList.toggle("hidden", !line);
   lnt?.classList.toggle("flex", line);

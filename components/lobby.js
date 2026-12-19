@@ -4,8 +4,6 @@
 //   - 目前有簡略資訊的服務：家庭公告、家庭日曆、換誰洗碗等（其餘服務暫時不顯示）
 //   - 各服務要挑哪幾筆、整理成什麼欄位：core/lobby-feed.js（可用 Node 測試）
 import { state, on } from "../core/store.js";
-import { showToast } from "../core/toast.js";
-import { micErrMsg, ensureMic } from "../core/mic.js";
 import { lobbyOrdered, getMode, modeLabelOf, lobbyQuick, lobbyQuickAll, quickItems, QUICK_ID, ledgerParts } from "../core/lobby-model.js";
 import { openBrowserWindow } from "../core/browser-window.js";
 import { appIcon, fixAppIcons } from "../core/app-icon.js";
@@ -17,7 +15,6 @@ import { memoApi, catStyle } from "../services/memo/data.js";
 import { bowlApi } from "../services/bowl/data.js";
 import { ledgerApi } from "../services/ledger/data.js";
 import { summarize, monthKey } from "../services/ledger/engine.js";
-import { translatorApi } from "../services/translator/data.js";
 import { canEnterBowl } from "../core/bowl-emails.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -143,33 +140,6 @@ const SECTIONS = {
       return `<div class="${box} flex items-stretch gap-2">${cell(items[0])}<span class="w-px bg-slate-200 dark:bg-slate-700 my-1"></span>${cell(items[1])}</div>`;
     },
   },
-  翻譯機: {
-    // 大廳的翻譯機：依伺服器預設值（lobby.mode）選的方式顯示。中翻英 / 英翻中 = 直接在大廳輸入、翻譯；即時翻譯 = 一鍵進入翻譯機並開啟即時翻譯
-    load: async () => null,
-    build(_raw, id) {
-      const mode = getMode(id);
-      if (mode === "live") {
-        return `<button type="button" ${nav(id)} data-live="1" class="${BIG} w-full flex items-center gap-3 active:scale-95 transition">
-          <span class="w-12 h-12 rounded-xl theme-bg-primary text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-microphone text-xl"></i></span>
-          <span class="min-w-0"><span class="block text-base font-black text-slate-800 dark:text-slate-100">開始即時翻譯</span><span class="block text-xs font-semibold text-slate-400">邊說邊翻，也可以打字</span></span>
-        </button>`;
-      }
-      const zh = mode === "zh-en";
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const canSpeak = "speechSynthesis" in window;
-      return `<div data-lob-tr="${zh ? "zh-en" : "en-zh"}" class="shrink-0 w-full space-y-2">
-        <div class="flex items-end gap-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-white/70 dark:border-slate-700/70 p-2.5">
-          <textarea data-lob-tr-in rows="2" maxlength="500" placeholder="${zh ? "輸入中文，翻成英文…" : "Type English, translate to 中文…"}" class="flex-1 min-w-0 bg-transparent resize-none outline-none text-base font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400"></textarea>
-          ${SR ? `<button type="button" data-lob-tr-mic aria-label="語音輸入" class="w-10 h-10 rounded-full theme-bg-light theme-text-primary shrink-0 flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-microphone"></i></button>` : ""}
-          <button type="button" data-lob-tr-go class="h-10 px-4 rounded-xl theme-bg-primary text-white font-black text-sm shrink-0 active:scale-95 transition"><i class="fa-solid fa-language"></i> 翻譯</button>
-        </div>
-        <div data-lob-tr-box class="hidden flex items-start gap-2 rounded-2xl border-2 theme-border-primary bg-white/80 dark:bg-slate-800/80 px-3 py-2.5">
-          <p data-lob-tr-out class="flex-1 min-w-0 text-lg font-black text-slate-900 dark:text-white break-words select-text"></p>
-          ${canSpeak ? `<button type="button" data-lob-tr-speak aria-label="朗讀" class="hidden w-10 h-10 rounded-full theme-bg-light theme-text-primary shrink-0 flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-volume-high"></i></button>` : ""}
-        </div>
-      </div>`;
-    },
-  },
 };
 
 /* ---------- 擴充插件：外部選單（擴充插件）集中在一張可左右滑動的圖卡 ---------- */
@@ -194,9 +164,9 @@ let wired = false;
 const modeLabel = (a) => (a.id === QUICK_ID ? (lobbyQuickAll() ? "全部" : `已選 ${lobbyQuick().length} 個`) : modeLabelOf(a.id));
 
 function shell(a) {
-  // 除了翻譯機（區塊內有操作），其餘服務點區塊任何地方都跳到該服務頁
+  // 擴充插件以外的服務，點區塊任何地方都跳到該服務頁
   const goto = a.id === QUICK_ID ? "應用程式" : a.id; // 擴充插件沒有自己的頁面，標題點了去「所有應用」
-  const whole = a.id === QUICK_ID || a.id === "翻譯機" ? "" : `${nav(a.id)} role="link" tabindex="-1"`;
+  const whole = a.id === QUICK_ID ? "" : `${nav(a.id)} role="link" tabindex="-1"`;
   return `<section id="lobbySec-${esc(a.id)}" ${whole} class="glass-card rounded-3xl ${a.id === QUICK_ID ? "py-2" : "py-3"}${whole ? " cursor-pointer" : ""}">
     <button type="button" ${nav(goto)} class="w-full flex items-center gap-2 px-4 text-left">
       <span class="w-7 h-7 rounded-lg theme-bg-light overflow-hidden flex items-center justify-center shrink-0">${appIcon(a, "text-xs")}</span>
@@ -251,78 +221,12 @@ export function renderLobby(el /* , services */) {
     wired = true;
     const again = () => { if (state.route === "大廳") draw(false); };
     on("lobby:change", again);
-    // 大廳的翻譯機（中翻英 / 英翻中）：翻譯、麥克風語音輸入、朗讀譯文
-    const dirOf = (box) => (box.dataset.lobTr === "zh-en" ? { from: "zh-TW", to: "en", fromSpeech: "zh-TW", toSpeech: "en-US" } : { from: "en", to: "zh-TW", fromSpeech: "en-US", toSpeech: "zh-TW" });
-    let lobRec = null;
-    const micState = (btn, on) => {
-      if (!btn) return;
-      btn.classList.toggle("theme-bg-primary", on); btn.classList.toggle("text-white", on); btn.classList.toggle("animate-pulse", on);
-      btn.classList.toggle("theme-bg-light", !on); btn.classList.toggle("theme-text-primary", !on);
-      btn.innerHTML = `<i class="fa-solid ${on ? "fa-stop" : "fa-microphone"}"></i>`;
-    };
-    const doTranslate = async (box) => {
-      const text = box.querySelector("[data-lob-tr-in]").value.trim();
-      const out = box.querySelector("[data-lob-tr-out]");
-      const outBox = box.querySelector("[data-lob-tr-box]");
-      const spk = box.querySelector("[data-lob-tr-speak]");
-      if (!text) return;
-      window.speechSynthesis?.cancel();
-      const { from, to } = dirOf(box);
-      outBox.classList.remove("hidden");
-      spk?.classList.add("hidden");
-      out.textContent = "翻譯中…";
-      try { out.textContent = (await translatorApi.translate(text, from, to)).text; spk?.classList.remove("hidden"); }
-      catch { out.textContent = "目前無法連線翻譯，請稍後再試"; }
-    };
-    document.addEventListener("click", async (e) => {
+    document.addEventListener("click", (e) => {
       const quick = e.target.closest?.("[data-lob-quick]"); // 擴充插件：懸浮視窗插件在站內開視窗
       if (quick) {
         const p = quickItems().find((x) => x.id === quick.dataset.lobQuick);
         if (p?.inApp) { e.preventDefault(); openBrowserWindow({ title: p.name, url: p.url }); }
         return;
-      }
-      const go = e.target.closest?.("[data-lob-tr-go]");
-      if (go) return doTranslate(go.closest("[data-lob-tr]"));
-
-      const mic = e.target.closest?.("[data-lob-tr-mic]");
-      if (mic) {
-        const box = mic.closest("[data-lob-tr]");
-        if (lobRec || mic.dataset.busy) { lobRec?.stop(); return; }
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return showToast("此瀏覽器不支援語音辨識，請直接打字");
-        window.speechSynthesis?.cancel();
-        mic.dataset.busy = "1"; // 等待權限詢問期間，避免連按
-        const why = await ensureMic();
-        delete mic.dataset.busy;
-        if (why) return showToast(why, 5500);
-        const rec = new SR();
-        rec.lang = dirOf(box).fromSpeech;
-        rec.interimResults = false;
-        let said = "";
-        rec.onresult = (ev) => { said = ev.results?.[0]?.[0]?.transcript || ""; };
-        rec.onerror = (ev) => { const m = micErrMsg(ev.error); if (m) showToast(m, 5000); };
-        rec.onend = () => {
-          lobRec = null; micState(mic, false);
-          if (said && box.isConnected) {
-            const input = box.querySelector("[data-lob-tr-in]");
-            input.value = (input.value.trim() ? input.value.trim() + " " : "") + said;
-            doTranslate(box); // 說完直接翻譯
-          }
-        };
-        try { rec.start(); lobRec = rec; micState(mic, true); } catch { lobRec = null; micState(mic, false); }
-        return;
-      }
-
-      const spk = e.target.closest?.("[data-lob-tr-speak]");
-      if (spk && "speechSynthesis" in window) {
-        const box = spk.closest("[data-lob-tr]");
-        const synth = window.speechSynthesis;
-        if (synth.speaking) { synth.cancel(); return; } // 唸到一半再按 = 停止
-        const text = box.querySelector("[data-lob-tr-out]").textContent;
-        if (!text) return;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = dirOf(box).toSpeech; u.rate = 0.9;
-        synth.speak(u);
       }
     });
     on("apps:change", again);

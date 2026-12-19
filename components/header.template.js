@@ -21,9 +21,6 @@ export const headerTemplate = `
                 <!-- 我的筆記頁專用：左側標題（其他頁隱藏） -->
                 <h2 id="headerMemoTitle" class="hidden items-center gap-2 text-lg shrink-0 font-black leading-tight text-slate-900 dark:text-slate-100"><i class="fa-solid fa-book-open theme-text-primary"></i><span>我的筆記</span></h2>
 
-                <!-- 翻譯機頁專用：左側標題（其他頁隱藏） -->
-                <h2 id="headerTranslatorTitle" class="hidden items-center gap-2 text-2xl shrink-0 font-black leading-tight text-slate-800 dark:text-slate-100"><i class="fa-solid fa-language theme-text-primary"></i><span>翻譯機</span></h2>
-
                 <!-- LINE推播頁專用：左側標題 + 副標（其他頁隱藏） -->
                 <div id="headerLineTitle" class="hidden items-center gap-3 min-w-0 pr-2">
                     <span id="headerLineIcon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 text-white shadow-sm" style="background:#06c755"><i class="fa-brands fa-line"></i></span>
@@ -60,13 +57,6 @@ export const headerTemplate = `
                     <button id="headerLedgerAddBtn" data-action="ledger-add" class="hidden h-10 px-3.5 rounded-2xl theme-bg-primary text-white soft-shadow-sm hover:scale-105 active:scale-95 transition-all items-center gap-1.5 font-black text-sm" title="記一筆" aria-label="記一筆">
                         <i class="fa-solid fa-plus"></i> 記一筆
                     </button>
-
-                    <!-- 翻譯機頁專用：即時翻譯開關（預設關閉；其他頁隱藏） -->
-                    <label id="headerLiveSwitch" class="hidden h-10 px-3 rounded-2xl bg-white dark:bg-slate-800 soft-shadow-sm items-center gap-2 cursor-pointer select-none active:scale-95 transition-all">
-                        <span class="text-sm font-black text-slate-700 dark:text-slate-100 whitespace-nowrap">即時翻譯</span>
-                        <input id="liveToggle" type="checkbox" class="sr-only" aria-label="即時翻譯">
-                        <div class="oh-switch"></div>
-                    </label>
 
                     <!-- LINE推播編輯頁專用：恢復預設（由 services/linepush 控制顯示；其他頁隱藏） -->
                     <button id="headerLineResetBtn" class="hidden h-10 px-3 rounded-2xl bg-white dark:bg-slate-800 text-rose-500 soft-shadow-sm hover:scale-105 active:scale-95 transition-all items-center gap-1.5 font-black text-xs" title="恢復成範例內容" aria-label="恢復預設">

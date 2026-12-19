@@ -5,7 +5,6 @@ import { renderLobby } from "../components/lobby.js";
 import { renderApps } from "../components/apps.js";
 import { isEnabled } from "./apps-model.js";
 import { showToast } from "./toast.js";
-import { requestLiveTranslate } from "./lobby-model.js";
 
 const services = new Map();
 let active = null;
@@ -14,11 +13,7 @@ export const registerService = (svc) => services.set(svc.id, svc);
 
 export function initRouter() {
   registerActions({
-    nav: (el) => {
-      requestLiveTranslate(el.dataset.live === "1"); // 大廳的「即時翻譯」：進入翻譯機後自動開啟
-      navigate(el.dataset.feature);
-      requestLiveTranslate(false);
-    },
+    nav: (el) => navigate(el.dataset.feature),
   });
   on("auth:change", () => navigate(state.route)); // 登入/登出後重新判斷是否鎖定
   on("cloud:ready", () => navigate(state.route)); // 雲端連線完成/重新載入後，用最新資料重畫目前畫面
@@ -38,7 +33,7 @@ export function navigate(id = "大廳") {
   active = null;
   outlet.innerHTML = "";
   state.route = id;
-  document.getElementById("appContainer")?.setAttribute("data-view", id === "應用程式" ? "apps" : id === "家庭公告" ? "notes" : id === "家庭日曆" ? "calendar" : id === "翻譯機" ? "translator" : id === "換誰洗碗" ? "bowl" : id === "個人記事本" ? "memo" : id === "記帳" ? "ledger" : id === "LINE推播" ? "linepush" : "");
+  document.getElementById("appContainer")?.setAttribute("data-view", id === "應用程式" ? "apps" : id === "家庭公告" ? "notes" : id === "家庭日曆" ? "calendar" : id === "換誰洗碗" ? "bowl" : id === "個人記事本" ? "memo" : id === "記帳" ? "ledger" : id === "LINE推播" ? "linepush" : "");
   emit("route:change", id);
 
   const svc = services.get(id);

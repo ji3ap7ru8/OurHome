@@ -5,7 +5,7 @@
 //     icon   Font Awesome class（預設：一般 fa-circle-info、錯誤 fa-triangle-exclamation）
 //     button 有給就顯示按鈕（例如「了解」），按了關閉；onClick 可另外接 returned.el
 //     ms     停留毫秒（預設 3200）；sticky=true 不自動消失（要自己呼叫 close / finish）
-//     pos    "top"（預設）或 "bottom"（算機、翻譯機這類底部有快捷列的畫面）
+//     pos    "top"（預設）或 "bottom"（算機這類底部有快捷列的畫面）
 //     error  true = 錯誤色（紅）
 //   回傳 { el, close(), finish(ms?) }：finish = 再停留 ms 後關閉（預設 3000）
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
